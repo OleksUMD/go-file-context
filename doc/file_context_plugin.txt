@@ -1,0 +1,62 @@
+text*go_declarations_context.txt*  Go module declarations analyzer via JRPC for Vim9
+
+==============================================================================
+CONTENTS                                              *go-declarations-context-content*
+
+1. Introduction ............................... |go-declarations-context-intro|
+2. Configuration (vimrc) ...................... |go-declarations-context-config|
+3. Commands & Mappings ........................ |go-declarations-context-mappings|
+
+==============================================================================
+1. INTRODUCTION                                           *go-declarations-context-intro*
+
+This plugin asynchronously communicates with a Go server via the JSON-RPC 
+(JRPC) protocol. When opening or saving supported files, the server 
+analyzes the code and displays the relevant top level declarations(type, func,
+var etc) 
+in a separate vertical 
+split buffer.
+
+Pressing <CR> inside the declarations buffer automatically moves the cursor to 
+the corresponding line in the original source code file.
+
+==============================================================================
+2. CONFIGURATION (VIMRC)                                 *go-declarations-context-config*
+
+The plugin can be flexibly configured in your |vimrc| file using the 
+following global variables:
+
+g:go_decl_plugin_enabled                                    *g:go_decl_plugin_enabled*
+        Enables or disables the plugin globally.
+        0 - Disabled
+        1 - Enabled (Default)
+>
+        let g:go_decl_plugin_enabled = 1
+
+
+g:jrpc_server_binary_path                          *g:jrpc_server_binary_path*
+        The path to your Go JRPC server executable. If not specified, 
+        the plugin will look for the binary in its `bin/jrpc_server` folder.
+
+==============================================================================
+3. COMMANDS & MAPPINGS                                 *go-declarations-context-mappings*
+
+The plugin automatically creates the following local mappings for supported 
+files:
+
+<leader>l
+        Toggle the side context window on/off for the current file.
+
+<leader>f
+        Move focus (cursor) to the context window if it is already open.
+
+The following hotkeys are available inside the context buffer (ft_ctx_buf):
+
+<CR> (Enter)
+        Jump to the corresponding line in the original source code window.
+
+<space> (Space)
+        Open a large information popup window with full Vim motions support.
+
+==============================================================================
+ vim:tw=78:ts=8:ft=help:norl:

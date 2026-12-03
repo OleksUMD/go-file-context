@@ -1,0 +1,15 @@
+GO_VERSION = $(shell go env GOVERSION)
+
+.PHONY: build check-go-version
+
+check-go-version:
+ifeq ($(shell go env GOVERSION | egrep "1.2."),) # empty result from egrep
+	$(error wrong go version: $(GO_VERSION))
+else
+	@echo "Found Go version: $(GO_VERSION)"
+endif
+
+build: check-go-version
+	@echo "Compiling Go Parser..."
+	@mkdir -p ./bin
+	@go -C file_parser build -o ../bin/jrpc_server ./cmd
