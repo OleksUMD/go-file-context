@@ -33,7 +33,7 @@ func (r *Request) IsNotification() bool {
 	return r.ID == nil
 }
 
-func (r *Request) Validate() error {
+func (r *Request) Validate() *Error {
 	if r.JSONRPC != "2.0" {
 		return &Error{
 			Code:    ErrorInvalidRequest,
@@ -49,7 +49,7 @@ func (r *Request) Validate() error {
 	return nil
 }
 
-func NewResponse(result, id any, err *Error) *Response {
+func NewResponse(id, result any, err *Error) *Response {
 	return &Response{
 		JSONRPC: "2.0",
 		Result:  result,
@@ -62,6 +62,13 @@ func NewErrorResponse(id any, err *Error) *Response {
 	return NewResponse(nil, id, err)
 }
 
-func NewSuccessResponse(result, id any) *Response {
-	return NewResponse(result, id, nil)
+func NewInvalidRequestError(msg string) *Error {
+	return &Error{
+		Code:    ErrorInvalidRequest,
+		Message: msg,
+	}
+}
+
+func NewSuccessResponse(id, result any) *Response {
+	return NewResponse(id, result, nil)
 }

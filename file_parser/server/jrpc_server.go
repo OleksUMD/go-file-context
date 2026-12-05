@@ -2,195 +2,249 @@ package jrpc_server
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
-	"os"
+	"runtime"
+	"runtime/debug"
 	"sync"
 )
 
-type Handler func(params json.RawMessage) (any, error)
+type Handler func(ctx context.Context, params json.RawMessage) (any, error)
 
 type Server struct {
-	handlers map[string]Handler
-	logger   *slog.Logger
-	wg       sync.WaitGroup
-	mu       sync.Mutex
-	reader   *bufio.Reader
-	writer   *bufio.Writer
+	handlers    map[string]Handler // read-only after Serve starts
+	logger      *slog.Logger
+	maxInFlight int
+	mu          sync.Mutex
+	wg          sync.WaitGroup
+	lines       chan []byte
+	writer      *lineWriter
+	reader      *lineReader
 }
 
-func NewServer(logger *slog.Logger) *Server {
+type lineWriter struct {
+	w *bufio.Writer
+}
 
+type lineReader struct {
+	r *bufio.Reader
+}
+
+type JRPCServerOption struct {
+	MaxInFlight int
+}
+
+func NewServer(logger *slog.Logger, in io.Reader, out io.Writer, opts JRPCServerOption) *Server {
+	w := &lineWriter{w: bufio.NewWriter(out)}
+	r := &lineReader{r: bufio.NewReader(in)}
+	maxInFlight := runtime.GOMAXPROCS(0)
+	if opts.MaxInFlight > 0 {
+		maxInFlight = opts.MaxInFlight
+	}
 	return &Server{
-		handlers: make(map[string]Handler),
-		logger:   logger,
-		reader:   bufio.NewReader(os.Stdin),
-		writer:   bufio.NewWriter(os.Stdout),
+		handlers:    make(map[string]Handler),
+		logger:      logger,
+		lines:       make(chan []byte),
+		writer:      w,
+		reader:      r,
+		maxInFlight: maxInFlight,
 	}
 }
 
-func (s *Server) RegisterMethod(method string, handler Handler) {
-	s.handlers[method] = handler
+// RegisterMethod must be called before Run/Serve (the map is not locked).
+func (s *Server) RegisterMethod(method string, h Handler) {
+	s.handlers[method] = h
 	s.logger.Debug("Registered handler", "method", method)
 }
 
-func (s *Server) handleRequest(req *Request) *Response {
-	s.logger.Debug("Handling request")
-	if err := req.Validate(); err != nil {
-		var jsonErr *Error
-		if errors.As(err, &jsonErr) {
-			return NewErrorResponse(req.ID, jsonErr)
-		}
-		return NewErrorResponse(req.ID, NewInternalError(err))
-	}
-
-	handler, ok := s.handlers[req.Method]
-	if !ok {
-		return NewErrorResponse(req.ID, NewMethodNotFoundError(req.Method))
-	}
-
-	result, err := handler(req.Params)
-	if err != nil {
-		var jsonErr *Error
-		if errors.As(err, &jsonErr) {
-			return NewErrorResponse(req.ID, jsonErr)
-		}
-		return NewErrorResponse(req.ID, NewInternalError(err))
-	}
-
-	return NewSuccessResponse(result, req.ID)
+func (s *Server) Run(ctx context.Context) error {
+	return s.serve(ctx)
 }
 
-func (s *Server) handleBatchRequests(data []byte) {
-	var rawReqs []json.RawMessage
-	if err := json.Unmarshal(data, &rawReqs); err != nil {
-		s.logger.Error("[server.handleBatchRequests] deserialize batch requests failed: ", "err", err)
-		res, err := json.Marshal(NewErrorResponse(nil, NewParseError(err)))
-		if err != nil {
-			s.logger.Error("[server.handleBatchRequests] serialize batch error response failed: ", "err", err)
-			return
-		}
-		s.sendResponse(res)
-		return
-	}
-	var resps []Response
-	for _, rreq := range rawReqs {
-		var req Request
-		if err := json.Unmarshal(rreq, &req); err != nil {
-			s.logger.Error("[server.handleBatchRequests] deserialize batch requests failed: ", "err", err)
-			res := NewErrorResponse(nil, NewParseError(err))
-			resps = append(resps, *res)
-			continue
-		}
+func (s *Server) serve(parent context.Context) error {
+	s.logger.Info("Starting server")
+	ctx, cancel := context.WithCancelCause(parent)
+	defer cancel(nil)
 
-		if req.IsNotification() {
-			continue
-		}
-		res := s.handleRequest(&req)
-		resps = append(resps, *res)
+	readErr := make(chan error, 1)
+	go func() {
+		readErr <- s.reader.readLines(ctx, s.lines)
+		close(s.lines)
+	}()
 
-	}
-	resBytes, err := json.Marshal(resps)
-	if err != nil {
-		s.logger.Error("[server.handleSingleRequest] serializer response failed: ", "err", err)
-		return
-	}
-	s.sendResponse(resBytes)
-}
+	sem := make(chan struct{}, s.maxInFlight)
 
-func (s *Server) handleSingleRequest(data []byte) {
-	var req Request
-	if err := json.Unmarshal(data, &req); err != nil {
-		res, err := json.Marshal(NewErrorResponse(nil, NewParseError(err)))
-		if err != nil {
-			s.logger.Error("[server.handleSingleRequest] deserialize request failed: ", "err", err)
-			return
-		}
-		s.sendResponse(res)
-	}
-	if req.IsNotification() {
-		return
-	}
-	res := s.handleRequest(&req)
-	resBytes, err := json.Marshal(res)
-	if err != nil {
-		s.logger.Error("[server.handleSingleRequest] serializer response failed: ", "err", err)
-		return
-	}
-	s.sendResponse(resBytes)
-}
-
-func (s *Server) Run(ctx context.Context) {
-	ctx, cancel := context.WithCancel(ctx)
-	s.wg.Go(func() {
-		s.serve(ctx)
-	})
-	defer cancel()
-	s.wg.Wait()
-}
-
-func (s *Server) serve(ctx context.Context) {
-	s.logger.Info("Starting server on stdio")
-
+loop:
 	for {
 		select {
 		case <-ctx.Done():
-			s.logger.Info("Shutting down server")
-			return
-		default:
+			break loop
+		case line, ok := <-s.lines:
+			if !ok { // EOF: stop accepting, but let in-flight work finish
+				break loop
+			}
+			select { // backpressure
+			case sem <- struct{}{}:
+			case <-ctx.Done():
+				break loop
+			}
+			s.wg.Go(func() {
+				defer func() { <-sem }()
+				resp := s.process(ctx, line)
+				if resp == nil {
+					return
+				}
+				if err := s.write(resp); err != nil {
+					s.logger.Error("write failed, shutting down", "err", err)
+					cancel(err)
+				}
+			})
 		}
-		line, err := s.reader.ReadBytes('\n')
+	}
+	s.wg.Wait()
+	s.logger.Info("Server stopped")
+
+	select {
+	case err := <-readErr: // reader finished (EOF or read error)
+		return err
+	default:
+		return context.Cause(ctx) // cancelled by signal or write failure
+	}
+}
+
+// readLines is the only reader of `in`. It also delivers a final line that
+// lacks a trailing newline. A goroutine blocked in Read on stdin cannot be
+// interrupted; it dies with the process.
+func (lr *lineReader) readLines(ctx context.Context, lines chan<- []byte) error {
+	for {
+		line, err := lr.r.ReadBytes('\n')
+		if len(bytes.TrimSpace(line)) > 0 {
+			select {
+			case lines <- line:
+			case <-ctx.Done():
+				return nil
+			}
+		}
 		if err != nil {
-			if err == io.EOF {
-				s.logger.Info("EOF received, shutting down server")
-				return
+			if errors.Is(err, io.EOF) {
+				return nil
 			}
-			s.logger.Error("unable to read from stdin", "err", err)
-			return
-		}
-		if len(line) == 0 {
-			continue
-		}
-		s.logger.Debug("Received request")
-		switch line[0] {
-		case '[':
-			s.wg.Go(func() {
-				s.handleBatchRequests(line)
-			})
-			continue
-		case '{':
-			s.wg.Go(func() {
-				s.handleSingleRequest(line)
-			})
-		default:
-			res, err := json.Marshal(NewErrorResponse(nil, NewParseError(err)))
-			if err != nil {
-				s.logger.Error("[server] failed to serializer error response: ", "err", err)
-				continue
-			}
-			s.sendResponse(res)
+			return err
 		}
 	}
 }
 
-func (s *Server) sendResponse(data []byte) {
-	var err error
-	s.logger.Debug("Sending response")
+// process turns one input line into zero or one output line (nil = no reply).
+func (s *Server) process(ctx context.Context, line []byte) []byte {
+	line = bytes.TrimSpace(line)
+	switch {
+	case !json.Valid(line):
+		return s.encode(NewErrorResponse(nil, NewParseError("invalid JSON")))
+	case line[0] == '[':
+		return s.processBatch(ctx, line)
+	default:
+		if resp := s.processMessage(ctx, line); resp != nil {
+			return s.encode(resp)
+		}
+		return nil
+	}
+}
+
+func (s *Server) processBatch(ctx context.Context, line []byte) []byte {
+	var raws []json.RawMessage
+	if err := json.Unmarshal(line, &raws); err != nil {
+		return s.encode(NewErrorResponse(nil, NewInvalidRequestError(err.Error())))
+	}
+	if len(raws) == 0 {
+		return s.encode(NewErrorResponse(nil, NewInvalidRequestError("empty batch")))
+	}
+	resps := make([]*Response, 0, len(raws))
+	for _, raw := range raws {
+		if r := s.processMessage(ctx, raw); r != nil {
+			resps = append(resps, r)
+		}
+	}
+	if len(resps) == 0 { // all notifications: spec says send nothing
+		return nil
+	}
+	return s.encode(resps)
+}
+
+// processMessage handles exactly one request object; nil means "no response".
+func (s *Server) processMessage(ctx context.Context, raw json.RawMessage) *Response {
+	var req Request
+	if err := json.Unmarshal(raw, &req); err != nil {
+		return NewErrorResponse(nil, NewInvalidRequestError(err.Error()))
+	}
+	if verr := req.Validate(); verr != nil {
+		return NewErrorResponse(req.ID, verr)
+	}
+	h, ok := s.handlers[req.Method]
+	if !ok {
+		if req.IsNotification() {
+			return nil
+		}
+		return NewErrorResponse(req.ID, NewMethodNotFoundError(req.Method))
+	}
+
+	result, err := s.call(ctx, h, req.Params)
+
+	if req.IsNotification() {
+		if err != nil {
+			s.logger.Error("notification failed", "method", req.Method, "err", err)
+		}
+		return nil
+	}
+	if err != nil {
+		return NewErrorResponse(req.ID, toRPCError(err))
+	}
+	return NewSuccessResponse(req.ID, result)
+}
+
+func (s *Server) write(data []byte) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_, err = s.writer.Write(data)
+	return s.writer.write(data)
+}
+
+func (s *Server) call(ctx context.Context, h Handler, params json.RawMessage) (res any, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			s.logger.Error("handler panic", "panic", p, "stack", string(debug.Stack()))
+			err = fmt.Errorf("panic: %v", p)
+		}
+	}()
+	return h(ctx, params)
+}
+
+func (s *Server) encode(v any) []byte {
+	b, err := json.Marshal(v)
 	if err != nil {
-		s.logger.Error("[server.sendResponse]  failed to write to the response buffer: ", "err", err)
+		s.logger.Error("marshal response failed", "err", err)
+		return nil
 	}
-	err = s.writer.WriteByte('\n')
-	if err != nil {
-		s.logger.Error("[server.sendResponse] failed to write to the response buffer: ", "err", err)
+	return b
+}
+
+func toRPCError(err error) *Error {
+	var e *Error
+	if errors.As(err, &e) {
+		return e
 	}
-	err = s.writer.Flush()
-	if err != nil {
-		s.logger.Error("[server.sendResponse] failed to flush response buffer: ", "err", err)
+	return NewInternalError(err)
+}
+
+func (lw *lineWriter) write(data []byte) error {
+	if _, err := lw.w.Write(data); err != nil {
+		return err
 	}
+	if err := lw.w.WriteByte('\n'); err != nil {
+		return err
+	}
+	return lw.w.Flush()
 }
