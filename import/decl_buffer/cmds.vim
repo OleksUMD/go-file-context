@@ -6,7 +6,6 @@ import "./popup.vim"
 import '../logging/logger.vim'
 
 var IS_TOGGLE_ON: bool = false
-var IS_ON_CONTEXT: bool = false
 var IS_EXITING: bool = false
 export var SUPPORTED_EXTS = ['go']
 
@@ -32,11 +31,6 @@ export def SwitchToContext()
         echo "Can not switch to the undfined window."
         return
     endif
-    if IS_ON_CONTEXT
-        IS_ON_CONTEXT = false
-        #win_gotoid(decl_buffer.LNK_SOURCE_BUFF_WIN_ID)
-    else
-        IS_ON_CONTEXT = true
         win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
     endif
 enddef

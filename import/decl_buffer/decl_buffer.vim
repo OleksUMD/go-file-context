@@ -4,7 +4,6 @@ import "../jrpc_bridge/file_ctx_api.vim" as jrpc
 import '../logging/logger.vim'
 
 export var CTX_BUFF_WIN_ID = -1  # ID of the context tab
-export var LNK_SRC_ACTIVE_BUFF_WIN_ID = -1 # ID of the tab of source file if it is using context buffer
 
 var ACTIVE_CTX_BUFFNR = -1  # context buffer displayed on the screen
 var FILE_CACHE: dict<list<list<number>>> = {}
