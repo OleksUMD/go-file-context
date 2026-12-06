@@ -3,10 +3,12 @@ vim9script
 import '../jrpc_bridge/bridge.vim' as jrpc
 import "./decl_buffer.vim"
 import "./popup.vim"
+import '../logging/logger.vim'
 
 var IS_TOGGLE_ON: bool = false
 var IS_EXITING: bool = false
 export var SUPPORTED_EXTS = ['go']
+export var Log: logger.Logger = logger.Logger.new()
 
 export def SetExiting(val: bool)
     IS_EXITING = val
@@ -62,6 +64,7 @@ export def SetupPluginForBuffer()
 
     b:did_ft_context_plugin = true
 
+    Log.Info("Start job")
     jrpc.StartJob()
 
     augroup FileContextSwitch
