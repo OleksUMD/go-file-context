@@ -31,8 +31,7 @@ export def SwitchToContext()
         echo "Can not switch to the undfined window."
         return
     endif
-        win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
-    endif
+    win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
 enddef
 
 export def SetupLogger(): logger.Logger
