@@ -14,6 +14,7 @@ import (
 )
 
 func main() {
+	// TODO: delete this comment. Just test for github/actions
 	logger := logging.NewLogger(os.Stderr)
 	reader := bufio.NewReader(os.Stdin)
 	writer := bufio.NewWriter(os.Stdout)
