@@ -6,6 +6,7 @@ import "./popup.vim"
 import '../logging/logger.vim'
 
 var IS_TOGGLE_ON: bool = false
+var IS_ON_CONTEXT: bool = false
 var IS_EXITING: bool = false
 export var SUPPORTED_EXTS = ['go']
 
@@ -26,12 +27,18 @@ enddef
 
 
 export def SwitchToContext()
-    # <leader>f to move to the context menu window
+    # <leader>f to move to the context menu window and backwards
     if decl_buffer.CTX_BUFF_WIN_ID == -1
         echo "Can not switch to the undfined window."
         return
     endif
-    win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
+    if IS_ON_CONTEXT
+        IS_ON_CONTEXT = false
+        #win_gotoid(decl_buffer.LNK_SOURCE_BUFF_WIN_ID)
+    else
+        IS_ON_CONTEXT = true
+        win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
+    endif
 enddef
 
 export def SetupLogger(): logger.Logger

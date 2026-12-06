@@ -89,8 +89,8 @@ def AdvancedPopupFilter(original_code: list<string>): func
             endif
             return true
 
-        # Close on 'x', 'q' and Escape
-        elseif key == 'x' || key == 'q' || key == "\<Esc>"
+        # Close on 'x' and Escape
+        elseif key == 'x' || key == "\<Esc>"
             popup_close(winid)
             return true
         endif

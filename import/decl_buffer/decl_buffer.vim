@@ -3,7 +3,8 @@ vim9script
 import "../jrpc_bridge/file_ctx_api.vim" as jrpc
 import '../logging/logger.vim'
 
-export var CTX_BUFF_WIN_ID = -1
+export var CTX_BUFF_WIN_ID = -1  # ID of the context tab
+export var LNK_SRC_ACTIVE_BUFF_WIN_ID = -1 # ID of the tab of source file if it is using context buffer
 
 var ACTIVE_CTX_BUFFNR = -1  # context buffer displayed on the screen
 var FILE_CACHE: dict<list<list<number>>> = {}
@@ -188,7 +189,12 @@ export def UseFileContext(hidden: bool = true)
         if ACTIVE_CTX_BUFFNR == ctx_bufnr
             return
         endif
+        var filepath = getbufvar(current_bufnr, 'filepath')
+        if !has_key(BUF_FILLED, filepath) || !BUF_FILLED[filepath]
+            AddContentToCtxWin(current_bufnr)
+        endif
         win_execute(CTX_BUFF_WIN_ID, $"buffer {ctx_bufnr}")
+        SetupBufferColors()
         # mark that new buffer is an active one
         ACTIVE_CTX_BUFFNR = ctx_bufnr
         return
