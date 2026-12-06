@@ -6,6 +6,7 @@ export enum LogLevel
     WARNING,
     ERROR,
     CRITICAL
+
 endenum
 
 
@@ -38,16 +39,37 @@ endclass
 export class FileHandler extends AbstractLogHandler
     var _log_file: string
 
-    def new(log_file: string)
+    def new(level: LogLevel, log_file: string)
         this._log_file = log_file
     enddef
 
     def Handle(entry: string)
+        # writefile(entry, this._log_file)
+        # TODO: think about writing logs through the server rather than
+        # the vim writefile
     enddef
 endclass
 
 export class StandardHandler extends AbstractLogHandler
+    def new(level: LogLevel)
+        this._level = level
+    enddef
+
     def Handle(entry: string)
+        if this._level.ordinal >= LogLevel.ERROR.ordinal
+            echohl ErrorMsg | echomsg entry | echohl None
+            return
+        endif
         echomsg entry
     enddef
 endclass
+
+export def LogLevelByName(name: string): LogLevel
+    var lookup: string = toupper(trim(name))
+    for item in LogLevel.values
+        if item.name == lookup
+          return item
+        endif
+    endfor
+    throw "unknown LogLevel -> '" .. lookup .. "'"
+enddef

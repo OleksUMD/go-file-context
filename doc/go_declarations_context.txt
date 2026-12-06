@@ -1,4 +1,4 @@
-text*go_declarations_context.txt*  Go module declarations analyzer via JRPC for Vim9
+*go_declarations_context.txt*  Go module declarations analyzer via JRPC for Vim9
 
 ==============================================================================
 CONTENTS                                              *go-declarations-context-content*
@@ -37,6 +37,12 @@ g:go_decl_plugin_enabled                                    *g:go_decl_plugin_en
 g:jrpc_server_binary_path                          *g:jrpc_server_binary_path*
         The path to your Go JRPC server executable. If not specified, 
         the plugin will look for the binary in its `bin/jrpc_server` folder.
+        `let g:jrpc_server_binary_path = /home/user/local/bin/jrpc_server`
+
+g:file_ctx_plugin_log_level                          *g:file_ctx_plugin_log_level*
+        The logging level as a string (debug, info, warn, error, critical).
+        `let g:file_ctx_plugin_log_level = "debug"`
+
 
 ==============================================================================
 3. COMMANDS & MAPPINGS                                 *go-declarations-context-mappings*

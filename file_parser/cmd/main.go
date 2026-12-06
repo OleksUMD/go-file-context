@@ -32,5 +32,4 @@ func main() {
 		logger.Error("Server stopped with an error", "err", err)
 		os.Exit(1)
 	}
-
 }

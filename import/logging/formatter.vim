@@ -3,17 +3,12 @@ vim9script
 
 export interface Formatter
 	def Format(log_params: dict<any>): string
-	def StackIsExpected(): bool
 endinterface
 
 
-class JsonFormatter implements Formatter
+export class JsonFormatter implements Formatter
 	def Format(log_params: dict<any>): string
 		return json_encode(log_params)
-	enddef
-
-	def StackIsExpected(): bool
-		return false
 	enddef
 endclass
 
@@ -28,11 +23,12 @@ export class StringFormatter implements Formatter
 	enddef
 
 	def Format(log_params: dict<any>): string
-		return printf("%s || %s || %s || %s || %s\n", log_params["timestamp"], log_params["level"], log_params["filepath"], log_params["line"], log_params["message"])
+		return printf(
+			"%s || %s || %s || %s ||",
+			log_params["timestamp"],
+			log_params["level"],
+			log_params["message"],
+			log_params["extra"]
+		)
 	enddef
-
-	def StackIsExpected(): bool
-		return false
-	enddef
-
 endclass

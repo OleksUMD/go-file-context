@@ -1,6 +1,7 @@
 vim9script
 
 import "../jrpc_bridge/file_ctx_api.vim" as jrpc
+import '../logging/logger.vim'
 
 export var CTX_BUFF_WIN_ID = -1
 
@@ -37,21 +38,22 @@ endif
 def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
     # Convert the server response array into an actual text information and
     # write it to the context buffer
+    var log: logger.Logger = logger.GetLogger()
     var buf_variables = getbufvar(calling_bufnr, '')
     var filepath = buf_variables['filepath']
     if !has_key(buf_variables, 'ctx_bufnr')
-        echohl ErrorMsg $"[FillInBuffer: error] there is no attached context buffer to the file -> {filepath}"
+        log.Error("[FillInBuffer: error] there is no attached context buffer to the file -> {filepath}")
         return
     endif
 
     var ctx_bufnr = buf_variables['ctx_bufnr']
     BUF_FILLED[filepath] = has_key(BUF_FILLED, filepath) ? BUF_FILLED[filepath] : false
     if !bufloaded(ctx_bufnr)
-        echohl ErrorMsg $"[FillInBuffer: error] Context buffer is not ready or already filled with data"
+        log.Error("[FillInBuffer: error] Context buffer is not ready or already filled with data")
         return
     endif
     if  BUF_FILLED[filepath]
-        echomsg $"[FillInBuffer: info] Context buffer is already filled with data"
+        log.Info("[FillInBuffer: info] Context buffer is already filled with data")
         return
     endif
 
@@ -90,6 +92,7 @@ def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
         # just print the whole package line
         if declChar == 'p'
             text = textLine
+            addNL = true
         # hide imports under ellipsis
         elseif declChar == 'i'
             text = declName .. " ..."
@@ -218,8 +221,9 @@ def AssignNewBufToFile(current_bufnr: number): number
     # instead of creating additional one
     # Create buffer template
     var ctx_bufnr = CreateNewBuffer(current_bufnr)
+    var log: logger.Logger = logger.GetLogger()
     if ctx_bufnr == -1
-        echohl ErrorMsg | echomsg $"[AssignNewBufToFile Error]: Failed Assign Buffer to a File" | echohl None
+        log.Error("[AssignNewBufToFile Error]: Failed Assign Buffer to a File")
         return ctx_bufnr
     endif
     # load in memory
@@ -271,8 +275,9 @@ enddef
 def RefreshCallback(calling_bufnr: number, lines: list<list<number>>)
     # Callback on save(:w) but not on save-quit(:wq)
     var buf_variables = getbufvar(calling_bufnr, '')
+    var log: logger.Logger = logger.GetLogger()
     if !has_key(buf_variables, 'ctx_bufnr')
-        echo "[Refresh: error] There is no attached context buffer to the file"
+        log.Error("[Refresh: error] There is no attached context buffer to the file")
         return
     endif
     var ctx_bufnr = buf_variables['ctx_bufnr']
@@ -289,9 +294,10 @@ enddef
 
 def RetrieveCallback(calling_bufnr: number, lines: list<list<number>>)
     # Callback if a file has not been opened before
+    var log: logger.Logger = logger.GetLogger()
     var buf_variables = getbufvar(calling_bufnr, '')
     if !has_key(buf_variables, 'ctx_bufnr')
-        echo "[Retrieve: error] There is no attached context buffer to the file"
+        log.Error("[Retrieve: error] There is no attached context buffer to the file")
         return
     endif
     var ctx_bufnr = buf_variables['ctx_bufnr']
@@ -301,10 +307,11 @@ def RetrieveCallback(calling_bufnr: number, lines: list<list<number>>)
 enddef
 
 export def RefreshContext()
+    var log: logger.Logger = logger.GetLogger()
     var calling_bufnr = bufnr('%')
     var buf_variables = getbufvar(calling_bufnr, '')
     if !has_key(buf_variables, 'ctx_bufnr')
-        echo "[Refresh: error] There is no attached context buffer to the file"
+        log.Error("[Refresh: error] There is no attached context buffer to the file")
         return
     endif
     jrpc.SendFileToParse(calling_bufnr, RefreshCallback)

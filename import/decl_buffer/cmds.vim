@@ -8,7 +8,6 @@ import '../logging/logger.vim'
 var IS_TOGGLE_ON: bool = false
 var IS_EXITING: bool = false
 export var SUPPORTED_EXTS = ['go']
-export var Log: logger.Logger = logger.Logger.new()
 
 export def SetExiting(val: bool)
     IS_EXITING = val
@@ -29,10 +28,17 @@ enddef
 export def SwitchToContext()
     # <leader>f to move to the context menu window
     if decl_buffer.CTX_BUFF_WIN_ID == -1
-        echo "Can not switch to undfined window."
+        echo "Can not switch to the undfined window."
         return
     endif
     win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
+enddef
+
+export def SetupLogger(): logger.Logger
+    var log_level = get(g:, 'file_ctx_plugin_log_level', 'error')
+    var log: logger.Logger = logger.Logger.new(log_level)
+    logger.SetLogger(log)
+    return log
 enddef
 
 
@@ -42,10 +48,6 @@ def IsSupported(): bool
     var ft = &filetype
 
     if !empty(ext) && index(exts, ext) >= 0
-        return true
-    endif
-
-    if !empty(ft) && index(exts, ft) >= 0
         return true
     endif
 
@@ -62,10 +64,12 @@ export def SetupPluginForBuffer()
         return
     endif
 
+    var log: logger.Logger = SetupLogger()
+
     b:did_ft_context_plugin = true
 
-    Log.Info("Start job")
     jrpc.StartJob()
+    log.Debug("Job started", jrpc.GetJobInfo())
 
     augroup FileContextSwitch
         autocmd! * <buffer>

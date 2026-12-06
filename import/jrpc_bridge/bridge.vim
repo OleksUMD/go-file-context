@@ -1,6 +1,7 @@
 vim9script
 
 import "../utils/uuidgen.vim" as uuid
+import '../logging/logger.vim'
 
 var JOB: job = null_job
 var CHANNEL_ID: channel = null_channel
@@ -8,25 +9,25 @@ var CALLBACKS: dict<func> = {}
 
 def ValidateResponse(msg: string): dict<any>
     var response: dict<any> = json_decode(msg)
-
+    var log: logger.Logger = logger.GetLogger()
     if has_key(response, 'error') && !empty(response.error)
-        echohl ErrorMsg | echomsg $"[RPC Error]: {response.error.message}" | echohl None
+        log.Error( $"[RPC Error]: {response.error.message}")
         return {}
     endif
 
     if !has_key(response, 'id') || !has_key(response, 'result')
-        echohl ErrorMsg | echomsg $"[RPC Error]: Invalid server response format -> {msg}" | echohl None
+        log.Error($"[RPC Error]: Invalid server response format -> {msg}")
         return {}
     endif
 
     var rpc_id = $"{response.id}"
     if !uuid.IsValidUuid4(rpc_id)
-        echohl ErrorMsg | echomsg $"[RPC Error]: RPC Server sent invalid uuid ID" | echohl None
+        log.Error("[RPC Error]: RPC Server sent invalid uuid ID")
         return {}
     endif
 
     if !has_key(CALLBACKS, rpc_id)
-        echohl ErrorMsg | echomsg $"[Callback Error]: There is no callback for the ID -> {response.id}" | echohl None
+        log.Error("[Callback Error]: There is no callback for the ID -> {response.id}")
         return {}
     endif
 
@@ -52,6 +53,7 @@ export def StartJob()
         return
     endif
 
+    var log: logger.Logger = logger.GetLogger()
     var binary_path = ''
     # find path to the server executable
     if exists('g:jrpc_server_binary_path')
@@ -63,7 +65,7 @@ export def StartJob()
     endif
 
     if !executable(binary_path)
-        echohl ErrorMsg | echomsg $"[Server Error]: Go server executable not found! '{binary_path}'" | echohl None
+        log.Error("[Server Error]: Go server executable not found! '{binary_path}'")
         return
     endif
 
@@ -93,13 +95,15 @@ export def SendRPCRequest(id: string, method: string, params: dict<any>, Callbac
     # :method: is a function that exists on the server side
     # :params: is what the function is expected as incoming arguments
     # :Callback: is a function to process the response from JRPC server
+    var log: logger.Logger = logger.GetLogger()
+
     if CHANNEL_ID == null_channel || ch_status(CHANNEL_ID) != 'open'
-        echohl ErrorMsg | echomsg $"[RPC Error]: RPC channel is not open" | echohl None
+        log.Error("[RPC Error]: RPC channel is not open")
         return
     endif
 
     if !uuid.IsValidUuid4(id)
-        echohl ErrorMsg | echomsg $"[RPC Error]: RPC emmiter recieved invalid uuid ID" | echohl None
+        log.Error("[RPC Error]: RPC emmiter recieved invalid uuid ID")
         return
     endif
 
@@ -113,4 +117,8 @@ export def SendRPCRequest(id: string, method: string, params: dict<any>, Callbac
     ch_sendraw(CHANNEL_ID, payload)
     # track each request to server by an uuidv4 ID
     CALLBACKS[id] = Callback
+enddef
+
+export def GetJobInfo(): dict<any>
+    return job_info(JOB)
 enddef
