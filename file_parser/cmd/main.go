@@ -1,32 +1,36 @@
 package main
 
 import (
-	"fmt"
-	"log"
+	"bufio"
+	"context"
+	"errors"
 	"os"
+	"os/signal"
+	"syscall"
 
+	"github.com/OleksUMD/go-file-context/logging"
 	go_prsr "github.com/OleksUMD/go-file-context/parser"
-	"github.com/creachadair/jrpc2"
-	"github.com/creachadair/jrpc2/channel"
-	"github.com/creachadair/jrpc2/handler"
+	jrpc_server "github.com/OleksUMD/go-file-context/server"
 )
 
 func main() {
-	// Do not mix logger output with Stdout jRPC request/response
-	log.SetOutput(os.Stderr)
-	handlers := handler.Map{
-		"Plugin.Parse.Go": handler.New(go_prsr.ParseGo),
-	}
-	// Stdin and Stdout wired through the '\n'; it simulates nl mode
-	ch := channel.Line(os.Stdin, os.Stdout)
+	logger := logging.NewLogger(os.Stderr)
+	reader := bufio.NewReader(os.Stdin)
+	writer := bufio.NewWriter(os.Stdout)
+	opts := jrpc_server.JRPCServerOption{MaxInFlight: 4}
+	serv := jrpc_server.NewServer(logger, reader, writer, opts)
+	serv.RegisterMethod("Plugin.Parse.Go", go_prsr.ParseGo)
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+		syscall.SIGKILL,
+	)
+	defer stop()
 
-	// 3. Initialize the server with the handlers and the communication channel
-	srv := jrpc2.NewServer(handlers, nil)
-
-	// 4. Start the server (this blocks until the channel closes or Vim exits)
-	srv.Start(ch)
-	if err := srv.Wait(); err != nil {
-		fmt.Println(err.Error())
+	if err := serv.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+		logger.Error("Server stopped with an error", "err", err)
 		os.Exit(1)
 	}
+
 }
