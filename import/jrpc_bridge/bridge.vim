@@ -70,7 +70,8 @@ export def StartJob()
     var jobOptions: dict<any> = {
         mode: 'nl',
         drop: 'never',
-        callback: OnChannelMessage
+        err_io: 'null',
+        out_cb: OnChannelMessage
     }
 
     # start server
@@ -102,13 +103,14 @@ export def SendRPCRequest(id: string, method: string, params: dict<any>, Callbac
         return
     endif
 
-    var payload: dict<any> = {
+    var request: dict<any> = {
         jsonrpc: "2.0",
         method: method,
         params: params,
         id: id
     }
-    ch_sendraw(CHANNEL_ID, json_encode(payload) .. "\n")
+    var payload: string = json_encode(request) .. "\n"
+    ch_sendraw(CHANNEL_ID, payload)
     # track each request to server by an uuidv4 ID
     CALLBACKS[id] = Callback
 enddef
