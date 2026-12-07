@@ -2,9 +2,6 @@ module github.com/OleksUMD/go-file-context
 
 go 1.25.0
 
-require github.com/creachadair/jrpc2 v1.3.5
+require github.com/stretchr/testify v1.12.1
 
-require (
-	github.com/creachadair/mds v0.26.1 // indirect
-	golang.org/x/sync v0.19.0 // indirect
-)
+require go.yaml.in/yaml/v3 v3.0.5 // indirect
