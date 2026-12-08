@@ -5,7 +5,8 @@ const (
 	ErrorInvalidRequest = -32600
 	ErrorMethodNotFound = -32601
 	ErrorInvalidParams  = -32602
-	ErrorInternal       = -32603
+	ErrorInvalidJson    = -32603
+	ErrorInternal       = -32604
 )
 
 func NewError(code int, message string, data any) *Error {
@@ -26,6 +27,10 @@ func NewMethodNotFoundError(method string) *Error {
 
 func NewInvalidParamsError(message string) *Error {
 	return NewError(ErrorMethodNotFound, message, nil)
+}
+
+func NewInvalidJsonError(message string) *Error {
+	return NewError(ErrorInvalidJson, message, nil)
 }
 
 func NewInternalError(err error) *Error {

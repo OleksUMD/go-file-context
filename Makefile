@@ -1,6 +1,6 @@
 GO_VERSION = $(shell go env GOVERSION)
 
-.PHONY: build check-go-version
+.PHONY: build check-go-version test
 
 check-go-version:
 ifeq ($(shell go env GOVERSION | egrep "1.2."),) # empty result from egrep
@@ -8,6 +8,9 @@ ifeq ($(shell go env GOVERSION | egrep "1.2."),) # empty result from egrep
 else
 	@echo "Found Go version: $(GO_VERSION)"
 endif
+
+test: check-go-version
+	go -C file_parser test -v ./...
 
 build: check-go-version
 	@echo "Compiling Go Parser..."

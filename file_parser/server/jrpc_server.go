@@ -12,9 +12,12 @@ import (
 	"runtime"
 	"runtime/debug"
 	"sync"
+
+	"github.com/OleksUMD/go-file-context/request"
+	"github.com/OleksUMD/go-file-context/response"
 )
 
-type Handler func(ctx context.Context, params json.RawMessage) (any, error)
+type Handler func(ctx context.Context, params *request.ParseFileRequest) (*response.ParserResponse, error)
 
 type Server struct {
 	handlers    map[string]Handler // read-only after Serve starts
@@ -144,7 +147,7 @@ func (s *Server) process(ctx context.Context, line []byte) []byte {
 	line = bytes.TrimSpace(line)
 	switch {
 	case !json.Valid(line):
-		return s.encode(NewErrorResponse(nil, NewParseError("invalid JSON")))
+		return s.encode(NewErrorResponse(nil, NewInvalidJsonError("unparsable JSON")))
 	case line[0] == '[':
 		return s.processBatch(ctx, line)
 	default:
@@ -212,7 +215,7 @@ func (s *Server) write(data []byte) error {
 	return s.writer.write(data)
 }
 
-func (s *Server) call(ctx context.Context, h Handler, params json.RawMessage) (res any, err error) {
+func (s *Server) call(ctx context.Context, h Handler, params *request.ParseFileRequest) (res *response.ParserResponse, err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			s.logger.Error("handler panic", "panic", p, "stack", string(debug.Stack()))
