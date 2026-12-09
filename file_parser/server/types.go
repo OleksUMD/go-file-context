@@ -49,7 +49,6 @@ func (r *Request) Validate() *Error {
 		}
 	}
 	if r.ID != nil && (r.Params == nil || *r.Params == (request.ParseFileRequest{})) {
-		fmt.Println("Params is required")
 		return &Error{
 			Code:    ErrorInvalidRequest,
 			Message: "Params is invalid or absent",
