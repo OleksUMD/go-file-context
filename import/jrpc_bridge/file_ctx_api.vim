@@ -1,7 +1,8 @@
 vim9script
 
-import "../utils/uuidgen.vim" as uuid 
+import "../utils/uuidgen.vim" as uuid
 import "./bridge.vim"
+
 
 export def SendFileToParse(calling_buf: number, CallbackFunc: func)
     var filepath = getbufvar(calling_buf, 'filepath')

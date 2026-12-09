@@ -35,6 +35,7 @@ if prop_type_get('target_line') == {}
     prop_type_add('target_line', {highlight: 'Normal'})
 endif
 
+
 def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
     # Convert the server response array into an actual text information and
     # write it to the context buffer
@@ -122,6 +123,7 @@ def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
     BUF_FILLED[filepath] = true
 enddef
 
+
 def CreateNewBuffer(current_bufnr: number): number
     # create context buffer without loading into memory
     var options: dict<any> = BuildBuffOptsFromOrigFile(current_bufnr)
@@ -136,6 +138,7 @@ def CreateNewBuffer(current_bufnr: number): number
     return buf
 enddef
 
+
 def BuildBuffOptsFromOrigFile(curr_bufnr: number): dict<any>
     # Options set to the context buffer.
     return extendnew(
@@ -143,6 +146,7 @@ def BuildBuffOptsFromOrigFile(curr_bufnr: number): dict<any>
         {'src_bufnr': curr_bufnr}
     )
 enddef
+
 
 export def SetFileMeta(open_file_bufnr: number): bool
     # Set the necessary parameters to the source file buffer 
@@ -169,6 +173,7 @@ export def SetFileMeta(open_file_bufnr: number): bool
     setbufvar(open_file_bufnr, 'meta', true)
     return true
 enddef
+
 
 export def UseFileContext(hidden: bool = true)
     # Starting point for the plugin.
@@ -220,6 +225,7 @@ export def UseFileContext(hidden: bool = true)
     endif
 enddef
 
+
 def AssignNewBufToFile(current_bufnr: number): number
     # this logic triggered when another split with acceptable filetype is
     # opened. Override data in an existing context buffer from another file
@@ -237,6 +243,7 @@ def AssignNewBufToFile(current_bufnr: number): number
     return ctx_bufnr
 enddef
 
+
 def AddContentToCtxWin(current_bufnr: number)
     var filepath = getbufvar(current_bufnr, 'filepath')
     # write some info about sourcefile
@@ -248,6 +255,7 @@ def AddContentToCtxWin(current_bufnr: number)
         jrpc.SendFileToParse(current_bufnr, RetrieveCallback)
     endif
 enddef
+
 
 export def ShowCtxWindow(current_bufnr: number)
     # Draw the context buffer on the right side of the screen
@@ -268,6 +276,7 @@ export def ShowCtxWindow(current_bufnr: number)
     win_gotoid(curs_pos_win_id)
 enddef
 
+
 def SetCtxMeta(current_bufnr: number)
     # get an absolute path of the origin file
     var ctx_bufnr = getbufvar(current_bufnr, 'ctx_bufnr')
@@ -276,6 +285,7 @@ def SetCtxMeta(current_bufnr: number)
     setbufline(ctx_bufnr, 1, filepath)
     setbufline(ctx_bufnr, 2, '')
 enddef
+
 
 def RefreshCallback(calling_bufnr: number, lines: list<list<number>>)
     # Callback on save(:w) but not on save-quit(:wq)
@@ -297,6 +307,7 @@ def RefreshCallback(calling_bufnr: number, lines: list<list<number>>)
     endif
 enddef
 
+
 def RetrieveCallback(calling_bufnr: number, lines: list<list<number>>)
     # Callback if a file has not been opened before
     var log: logger.Logger = logger.GetLogger()
@@ -311,6 +322,7 @@ def RetrieveCallback(calling_bufnr: number, lines: list<list<number>>)
     FILE_CACHE[filepath] = lines
 enddef
 
+
 export def RefreshContext()
     var log: logger.Logger = logger.GetLogger()
     var calling_bufnr = bufnr('%')
@@ -322,12 +334,14 @@ export def RefreshContext()
     jrpc.SendFileToParse(calling_bufnr, RefreshCallback)
 enddef
 
+
 export def CloseBuffCtxWindow()
     if CTX_BUFF_WIN_ID != -1
         win_execute(CTX_BUFF_WIN_ID, 'close')
         CTX_BUFF_WIN_ID = -1
     endif
 enddef
+
 
 export def JumpToFunction(go_to_bufnr: number)
     var cur_line = line('.')
@@ -356,6 +370,7 @@ export def JumpToFunction(go_to_bufnr: number)
         echo "Target window has not been found"
     endif
 enddef
+
 
 def SetupBufferColors()
   highlight default DeclTypeCol ctermfg=LightMagenta guifg=LightMagenta

@@ -5,6 +5,7 @@ import "./decl_buffer.vim"
 import "./popup.vim"
 import '../logging/logger.vim'
 
+
 var IS_TOGGLE_ON: bool = false
 var IS_EXITING: bool = false
 export var SUPPORTED_EXTS = ['go']
@@ -12,6 +13,7 @@ export var SUPPORTED_EXTS = ['go']
 export def SetExiting(val: bool)
     IS_EXITING = val
 enddef
+
 
 export def ToggleCtxBufWindow()
     # <leader>l to turn on/off context menu
@@ -33,6 +35,7 @@ export def SwitchToContext()
     endif
     win_gotoid(decl_buffer.CTX_BUFF_WIN_ID)
 enddef
+
 
 export def SetupLogger(): logger.Logger
     var log_level = get(g:, 'file_ctx_plugin_log_level', 'error')

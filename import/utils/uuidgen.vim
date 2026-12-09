@@ -10,6 +10,7 @@ def RandHex(n: number): string
     return hex
 enddef
 
+
 # Generate a v4 UUID
 export def GenerateUuid4(): string
     # Format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
@@ -32,6 +33,7 @@ export def GenerateUuid4(): string
         node
     )
 enddef
+
 
 export def IsValidUuid4(uuid: string): bool
     # Matches: xxxxxxxx-xxxx-4xxx-[89ab]xxx-xxxxxxxxxxxx (case-insensitive)

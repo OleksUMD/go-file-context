@@ -7,6 +7,7 @@ var JOB: job = null_job
 var CHANNEL_ID: channel = null_channel
 var CALLBACKS: dict<func> = {}
 
+
 def ValidateResponse(msg: string): dict<any>
     var response: dict<any> = json_decode(msg)
     var log: logger.Logger = logger.GetLogger()
@@ -34,6 +35,7 @@ def ValidateResponse(msg: string): dict<any>
     return response
 enddef
 
+
 # Channel response processor
 def OnChannelMessage(ch: channel, msg: string)
     var response = ValidateResponse(msg)
@@ -46,6 +48,7 @@ def OnChannelMessage(ch: channel, msg: string)
     CallbackFunc(response.result)
     remove(CALLBACKS, response.id)
 enddef
+
 
 export def StartJob()
 
@@ -90,6 +93,7 @@ export def StopJob()
     endif
 enddef
 
+
 export def SendRPCRequest(id: string, method: string, params: dict<any>, Callback: func)
     # :id: is a valid UUIDv4 string
     # :method: is a function that exists on the server side
@@ -118,6 +122,7 @@ export def SendRPCRequest(id: string, method: string, params: dict<any>, Callbac
     # track each request to server by an uuidv4 ID
     CALLBACKS[id] = Callback
 enddef
+
 
 export def GetJobInfo(): dict<any>
     return job_info(JOB)
