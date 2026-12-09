@@ -3,7 +3,7 @@ GO_VERSION = $(shell go env GOVERSION)
 .PHONY: build check-go-version test
 
 check-go-version:
-ifeq ($(shell go env GOVERSION | egrep "1.2."),) # empty result from egrep
+ifeq ($(shell go env GOVERSION | grep -E 'go1\.2[0-9]'),) # empty result from egrep
 	$(error wrong go version: $(GO_VERSION))
 else
 	@echo "Found Go version: $(GO_VERSION)"
