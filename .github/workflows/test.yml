@@ -24,3 +24,21 @@ jobs:
     - name: Run Tests
       shell: bash
       run: make test
+    - name: Compute total coverage
+      id: cov
+      run: |
+        total=$(go -C file_parser tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')
+        echo "total=$total" >> "$GITHUB_OUTPUT"
+
+    - name: Update coverage badge
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: schneegans/dynamic-badges-action@v1.7.0
+      with:
+        auth: ${{ secrets.GIST_TOKEN }}
+        gistID: ${{ vars.COVERAGE_GIST_ID }}
+        filename: go-file-context-coverage.json
+        label: coverage
+        message: ${{ steps.cov.outputs.total }}%
+        valColorRange: ${{ steps.cov.outputs.total }}
+        minColorRange: 0
+        maxColorRange: 100

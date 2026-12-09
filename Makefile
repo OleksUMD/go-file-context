@@ -10,7 +10,7 @@ else
 endif
 
 test: check-go-version
-	go -C file_parser test -v ./...
+	go -C file_parser test -v -covermode=atomic -coverprofile=coverage.out ./...
 
 build: check-go-version
 	@echo "Compiling Go Parser..."
