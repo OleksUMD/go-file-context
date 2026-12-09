@@ -2,7 +2,7 @@
 
 [![Test](https://github.com/OleksUMD/go-file-context/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/test.yml)
 [![Build](https://github.com/OleksUMD/go-file-context/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/build.yml)
-[![Release](https://github.com/OleksUMD/go-file-context/actions/workflows/release.yml/badge.svg?branch=main&label=version&prefix=v&event=push)](https://github.com/OleksUMD/go-file-context/actions/workflows/release.yml)
+[![Release](https://github.com/OleksUMD/go-file-context/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/release.yml)
 ![Go](https://img.shields.io/github/go-mod/go-version/OleksUMD/go-file-context?filename=file_parser/go.mod)
 ![Vim](https://img.shields.io/badge/Vim-9.2%2B-019733?logo=vim&logoColor=white)
 
