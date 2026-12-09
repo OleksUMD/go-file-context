@@ -26,7 +26,7 @@ func NewMethodNotFoundError(method string) *Error {
 }
 
 func NewInvalidParamsError(message string) *Error {
-	return NewError(ErrorMethodNotFound, message, nil)
+	return NewError(ErrorInvalidParams, message, nil)
 }
 
 func NewInvalidJsonError(message string) *Error {

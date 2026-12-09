@@ -17,6 +17,7 @@ export interface Handler
     def Proceed(level: LogLevel): bool
 endinterface
 
+
 abstract class AbstractLogHandler implements Handler
     var _level: LogLevel = LogLevel.DEBUG
 
@@ -35,6 +36,7 @@ abstract class AbstractLogHandler implements Handler
     enddef
 endclass
 
+
 # TODO: implement file handler
 export class FileHandler extends AbstractLogHandler
     var _log_file: string
@@ -50,6 +52,7 @@ export class FileHandler extends AbstractLogHandler
     enddef
 endclass
 
+
 export class StandardHandler extends AbstractLogHandler
     def new(level: LogLevel)
         this._level = level
@@ -63,6 +66,7 @@ export class StandardHandler extends AbstractLogHandler
         echomsg entry
     enddef
 endclass
+
 
 export def LogLevelByName(name: string): LogLevel
     var lookup: string = toupper(trim(name))

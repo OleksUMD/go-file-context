@@ -1,5 +1,6 @@
 vim9script
 
+
 export def CreatePopupBuffer(content: list<string>, vars: dict<any>, cust_opts: dict<any>): number
     var popup_buf = bufadd('')
     # load it into a memory
