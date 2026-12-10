@@ -33,11 +33,11 @@ Quick Intro
 A tiny Vim plugin to summarize .go file content as a list of type/func/etc declarations.
 At the beginning of the development, the main goal of this project was learning how to
 code in Go and Vim scripts. Now it is a quite fast and ready-to-use helpful plugin.
-![Plugin Demo](<url/for/image.gif)
 
-What is **GCP+**? Well, it is an acronym made from *Go Code Context Plugin*.
-Why a plus sign at the end of it? Maybe I will add support for some more languages
-in the future(not the nearest future of course:))
+> Answers No One Asked For!
+> What is **GCP+**? Well, it is an acronym made from *Go Code Context Plugin*.
+> Why a plus sign at the end of it? Maybe I will add support for some more languages
+> in the future(not the nearest future of course:))
 
 
 Installation
@@ -65,10 +65,10 @@ The plugin installation and usage was tested on Ubuntu 22.04 and 24.04(amd64).
 
 #### Steps
 
-***Prerequisites***:
+***Prerequisites:***
 
-    - Install [Vim](https://github.com/vim/vim#installation). Version >= 9.2.1470
-    - Install [Plug](https://github.com/junegunn/vim-plug#installation)
+  - Install [Vim](https://github.com/vim/vim#installation). Version >= 9.2.1470
+  - Install [Plug](https://github.com/junegunn/vim-plug#installation)
 
 1. Add plugin to your vim configuration file `~/.vimrc`
 For instance:
