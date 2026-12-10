@@ -24,7 +24,7 @@ def OpenAdvancedPopup(target_bufnr: number)
     var props = GetCurLineProps()
     if empty(props)
         echo "No source info to show"
-        return 
+        return
     endif
 
     var target_lnum = props[0].id
@@ -71,7 +71,7 @@ def AdvancedPopupFilter(original_code: list<string>): func
             endif
             return true
 
-        # Horizontal scroll to left 
+        # Horizontal scroll to left
         elseif key == 'l'
             current_leftcol += 3
             # Modify code and shift to left
@@ -79,7 +79,7 @@ def AdvancedPopupFilter(original_code: list<string>): func
             setbufline(popup_buf_id, 1, shifted_code)
             return true
 
-        # Horizontal scroll to right 
+        # Horizontal scroll to right
         elseif key == 'h'
             # Modify code and shift to right
             if current_leftcol > 0

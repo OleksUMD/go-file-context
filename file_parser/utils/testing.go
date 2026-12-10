@@ -70,7 +70,9 @@ func createTmpTestFile(fileName, body string) (string, error) {
 	absFilePath := filepath.Join(dir, fileName)
 	file, err := os.Open(absFilePath)
 	if err == nil {
-		defer file.Close()
+		defer func() {
+			_ = file.Close()
+		}()
 		return absFilePath, nil
 	}
 	if !errors.Is(err, os.ErrNotExist) {

@@ -12,6 +12,11 @@ endif
 test: check-go-version
 	go -C file_parser test -v -covermode=atomic -coverprofile=coverage.out ./...
 
+lint: check-go-version
+	@cd file_parser && \
+		golangci-lint -c ../.golangci.yaml run --new-from-rev HEAD ./... && \
+		cd ..
+
 coverage: check-go-version
 	go -C file_parser tool cover -func=coverage.out
 
