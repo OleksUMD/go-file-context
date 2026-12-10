@@ -63,12 +63,12 @@ I do not have any concerns about backward compatibility.
 
 The plugin installation and usage was tested on Ubuntu 22.04 and 24.04(amd64).
 
-#### Steps
-
 ***Prerequisites:***
 
   - Install [Vim](https://github.com/vim/vim#installation). Version >= 9.2.1470
   - Install [Plug](https://github.com/junegunn/vim-plug#installation)
+
+#### Steps
 
 1. Add plugin to your vim configuration file `~/.vimrc`
 For instance:
