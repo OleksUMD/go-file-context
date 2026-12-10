@@ -16,6 +16,7 @@ import (
 	go_prsr "github.com/OleksUMD/go-file-context/parser"
 	"github.com/OleksUMD/go-file-context/request"
 	jrpc_server "github.com/OleksUMD/go-file-context/server"
+	"github.com/OleksUMD/go-file-context/utils"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -258,7 +259,7 @@ func runServer(ctx context.Context, r io.Reader, w io.Writer) error {
 }
 
 func getTestFilePath() string {
-	fileName := "test_file.go"
+	fileName := "test_jrpc_server_file.go"
 	dir, err := os.Getwd()
 	if err != nil {
 		log.Fatal(err)
@@ -285,6 +286,6 @@ func decodeBatchResponse(data []byte) ([]jrpc_server.Response, error) {
 func cleanupOnPanic() {
 	if p := recover(); p != nil {
 		log.Printf("paniced %v", p)
-		cleanup(tmpFileAbsPath)
+		utils.CleanupPath(tmpFileAbsPath)
 	}
 }
