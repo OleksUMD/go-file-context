@@ -1,9 +1,10 @@
-package jrpc_server_test
+package jrpc_server
 
 import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -15,7 +16,6 @@ import (
 	"github.com/OleksUMD/go-file-context/logging"
 	go_prsr "github.com/OleksUMD/go-file-context/parser"
 	"github.com/OleksUMD/go-file-context/request"
-	jrpc_server "github.com/OleksUMD/go-file-context/server"
 	"github.com/OleksUMD/go-file-context/utils"
 	"github.com/stretchr/testify/assert"
 )
@@ -27,7 +27,7 @@ const fileDoesNotExist string = "/absolutely/unknown/file.go"
 func TestJRPCSingleNotification(t *testing.T) {
 	ctx := context.Background()
 	// notification request
-	sr := strings.NewReader("{\"jsonrpc\": \"2.0\", \"method\": \"notification\"}\n")
+	sr := strings.NewReader("{\"jsonrpc\": \"2.0\", \"method\": \"Plugin.Parse.Go\"}\n")
 	sw := bytes.Buffer{}
 	err := runServer(ctx, sr, &sw)
 	assert.NoError(t, err)
@@ -86,7 +86,7 @@ func TestJRPCSingleRequest_FileDoesNotExist(t *testing.T) {
 	assert.NotNil(t, resp.ID)
 	assert.Equal(t, id, *resp.ID)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, jrpc_server.ErrorInternal, resp.Error.Code)
+	assert.Equal(t, ErrorInternal, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -103,7 +103,7 @@ func TestJRPCSingleRequest_InvalidJson(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
 	assert.Nil(t, resp.ID)
-	assert.Equal(t, jrpc_server.ErrorInvalidJson, resp.Error.Code)
+	assert.Equal(t, ErrorInvalidJson, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -119,7 +119,7 @@ func TestJRPCSingleRequest_InvalidBody(t *testing.T) {
 	resp, err := decodeResponse(sw.Bytes())
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, jrpc_server.ErrorInvalidRequest, resp.Error.Code)
+	assert.Equal(t, ErrorInvalidRequest, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -137,7 +137,7 @@ func TestJRPCSingleRequest_InvalidParams(t *testing.T) {
 	resp, err := decodeResponse(sw.Bytes())
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, jrpc_server.ErrorInvalidRequest, resp.Error.Code)
+	assert.Equal(t, ErrorInvalidRequest, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -158,7 +158,7 @@ func TestJRPCSingleRequest_UnknownMethod(t *testing.T) {
 	resp, err := decodeResponse(sw.Bytes())
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, jrpc_server.ErrorMethodNotFound, resp.Error.Code)
+	assert.Equal(t, ErrorMethodNotFound, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -211,7 +211,7 @@ func TestJRPCBatchRequest_InvalidJson(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
 	assert.Nil(t, resp.ID)
-	assert.Equal(t, jrpc_server.ErrorInvalidJson, resp.Error.Code)
+	assert.Equal(t, ErrorInvalidJson, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 
 }
@@ -231,7 +231,7 @@ func TestJRPCBatchRequest_InvalidBody(t *testing.T) {
 	respObj := resp[0]
 	assert.NotNil(t, respObj.Error)
 	assert.Nil(t, respObj.ID)
-	assert.Equal(t, jrpc_server.ErrorInvalidRequest, respObj.Error.Code)
+	assert.Equal(t, ErrorInvalidRequest, respObj.Error.Code)
 	assert.Nil(t, respObj.Result)
 }
 
@@ -246,16 +246,57 @@ func TestJRPCBatchRequest_EmptyBatch(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
 	assert.Nil(t, resp.ID)
-	assert.Equal(t, jrpc_server.ErrorInvalidRequest, resp.Error.Code)
+	assert.Equal(t, ErrorInvalidRequest, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
+func TestServerPrivateMethods(t *testing.T) {
+	defer cleanupOnPanic()
+	ctx, cancel := context.WithCancel(context.Background())
+	sr := strings.NewReader("[]\n")
+	sw := NewLimitedBuffer(2)
+	serv := createServer(ctx, sr, sw)
+	assert.NotNil(t, serv)
+	resp := serv.encode(func() { return })
+	assert.Nil(t, resp)
+	rpcErr := &Error{
+		Code:    ErrorInvalidRequest,
+		Message: "Test",
+	}
+	convErr := toRPCError(rpcErr)
+	assert.ErrorIs(t, rpcErr, convErr)
+
+	err := serv.write([]byte("Too long"))
+	assert.NotNil(t, err)
+	err = serv.writer.write([]byte("Too long"))
+	assert.NotNil(t, err)
+	err = nil
+
+	errData := serv.processBatch(ctx, []byte("test invalid string"))
+	assert.NotNil(t, errData)
+	var errResp Response
+	err = json.Unmarshal(errData, &errResp)
+	assert.Nil(t, err)
+	assert.NotNil(t, errResp)
+	assert.NotNil(t, errResp.Error)
+
+	// should be the last one
+	cancel()
+	err = serv.serve(ctx)
+	assert.NotNil(t, err)
+}
+
 func runServer(ctx context.Context, r io.Reader, w io.Writer) error {
-	// io.Discard suppresses the logger output
-	log := logging.NewLogger(io.Discard)
-	serv := jrpc_server.NewServer(log, r, w, jrpc_server.JRPCServerOption{MaxInFlight: 4})
+	serv := createServer(ctx, r, w)
 	serv.RegisterMethod("Plugin.Parse.Go", go_prsr.ParseGo)
 	return serv.Run(ctx)
+}
+
+func createServer(ctx context.Context, r io.Reader, w io.Writer) *Server {
+	// io.Discard suppresses the logger output
+	log := logging.NewLogger(io.Discard)
+	serv := NewServer(log, r, w, JRPCServerOption{MaxInFlight: 4})
+	return serv
 }
 
 func getTestFilePath() string {
@@ -267,16 +308,16 @@ func getTestFilePath() string {
 	return filepath.Join(dir, fileName)
 }
 
-func decodeResponse(data []byte) (*jrpc_server.Response, error) {
-	var resp jrpc_server.Response
+func decodeResponse(data []byte) (*Response, error) {
+	var resp Response
 	if err := json.Unmarshal(data, &resp); err != nil {
 		return nil, err
 	}
 	return &resp, nil
 }
 
-func decodeBatchResponse(data []byte) ([]jrpc_server.Response, error) {
-	var res []jrpc_server.Response
+func decodeBatchResponse(data []byte) ([]Response, error) {
+	var res []Response
 	if err := json.Unmarshal(data, &res); err != nil {
 		return nil, err
 	}
@@ -288,4 +329,23 @@ func cleanupOnPanic() {
 		log.Printf("paniced %v", p)
 		utils.CleanupPath(tmpFileAbsPath)
 	}
+}
+
+type LimitedBuffer struct {
+	buf   bytes.Buffer
+	limit int
+}
+
+func NewLimitedBuffer(limit int) *LimitedBuffer {
+	return &LimitedBuffer{
+		buf:   *bytes.NewBuffer(make([]byte, 0, limit)),
+		limit: limit,
+	}
+}
+
+func (l *LimitedBuffer) Write(p []byte) (int, error) {
+	if l.buf.Len()+len(p) > l.limit {
+		return 0, errors.New("Limited buffer")
+	}
+	return l.buf.Write(p)
 }
