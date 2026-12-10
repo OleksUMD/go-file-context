@@ -71,7 +71,6 @@ The plugin installation and usage was tested on Ubuntu 22.04 and 24.04(amd64).
     - Install [Plug](https://github.com/junegunn/vim-plug#installation)
 
 1. Add plugin to your vim configuration file `~/.vimrc`
-
 For instance:
 ```vim
 call plug#begin()
@@ -80,13 +79,12 @@ call plug#begin()
 Plug 'OleksUMD/go-file-context', { 'do': 'make build', 'tag': 'v0.1.19' }
 call plug#end()
 ```
+>> [!TIP]
+>> The example above is a preferable and easiest way to install Vim GCP+.
+>> First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
+>> have to compile everything manually.
+
 2. Install plugin using a corresponding command in the Vim `:PlugInstall`
-
-> [!NOTE]
-> The example above is a preferable and easiest way to install Vim GCP+.
-> First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
-> have to compile everything manually.
-
 3. Set the global variable in your vim configuration file `~/.vimrc`
 
 Default: `0`
