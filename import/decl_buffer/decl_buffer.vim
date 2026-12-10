@@ -149,7 +149,7 @@ enddef
 
 
 export def SetFileMeta(open_file_bufnr: number): bool
-    # Set the necessary parameters to the source file buffer 
+    # Set the necessary parameters to the source file buffer
     # variables storage
     # These parameters are tracked in other places.
     var cur_ft = getbufvar(open_file_bufnr, '&filetype')

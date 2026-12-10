@@ -26,10 +26,11 @@ func main() {
 		syscall.SIGTERM,
 		syscall.SIGKILL,
 	)
-	defer stop()
 
 	if err := serv.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 		logger.Error("Server stopped with an error", "err", err)
+		stop()
 		os.Exit(1)
 	}
+	defer stop()
 }

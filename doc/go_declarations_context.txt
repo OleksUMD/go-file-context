@@ -10,20 +10,20 @@ CONTENTS                                              *go-declarations-context-c
 ==============================================================================
 1. INTRODUCTION                                           *go-declarations-context-intro*
 
-This plugin asynchronously communicates with a Go server via the JSON-RPC 
-(JRPC) protocol. When opening or saving supported files, the server 
+This plugin asynchronously communicates with a Go server via the JSON-RPC
+(JRPC) protocol. When opening or saving supported files, the server
 analyzes the code and displays the relevant top level declarations(type, func,
-var etc) 
-in a separate vertical 
+var etc)
+in a separate vertical
 split buffer.
 
-Pressing <CR> inside the declarations buffer automatically moves the cursor to 
+Pressing <CR> inside the declarations buffer automatically moves the cursor to
 the corresponding line in the original source code file.
 
 ==============================================================================
 2. CONFIGURATION (VIMRC)                                 *go-declarations-context-config*
 
-The plugin can be flexibly configured in your |vimrc| file using the 
+The plugin can be flexibly configured in your |vimrc| file using the
 following global variables:
 
 g:go_decl_plugin_enabled                                    *g:go_decl_plugin_enabled*
@@ -35,7 +35,7 @@ g:go_decl_plugin_enabled                                    *g:go_decl_plugin_en
 
 
 g:jrpc_server_binary_path                          *g:jrpc_server_binary_path*
-        The path to your Go JRPC server executable. If not specified, 
+        The path to your Go JRPC server executable. If not specified,
         the plugin will look for the binary in its `bin/jrpc_server` folder.
         `let g:jrpc_server_binary_path = /home/user/local/bin/jrpc_server`
 
@@ -47,7 +47,7 @@ g:file_ctx_plugin_log_level                          *g:file_ctx_plugin_log_leve
 ==============================================================================
 3. COMMANDS & MAPPINGS                                 *go-declarations-context-mappings*
 
-The plugin automatically creates the following local mappings for supported 
+The plugin automatically creates the following local mappings for supported
 files:
 
 <leader>l
