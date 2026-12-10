@@ -1,5 +1,4 @@
 # Vim GCP+
-  -------
 
 [![Lint](https://github.com/OleksUMD/go-file-context/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/lint.yml)
 [![Test](https://github.com/OleksUMD/go-file-context/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/test.yml)
@@ -46,16 +45,19 @@ Installation
 
 ### Requirements
 
-| Min(recommended) Vim Version |   Go Compiler Version |
-|------------------------------------------------------|
-|             9.2.1470         |        1.26.11        |
+| Min(recommended) Vim Version | Go Compiler Version |
+|------------------------------|---------------------|
+|             9.2.1470         |      1.26.11        |
 
 #### Supported Vim Versions
 
 The plenty of new features(enum, classes etc.) are used in the source code of the
 plugin. Even though each iteration of the development process has its own release version,
 I do not have any concerns about backward compatibility.
-**NOTE:** NeoVim doesn't support vim9script as far as I know, so the plugin probably won't work
+
+> [!NOTE]
+> NeoVim doesn't support vim9script as far as I know, so the plugin probably won't work
+
 
 ### Linux 64-bit
 
@@ -63,11 +65,13 @@ The plugin installation and usage was tested on Ubuntu 22.04 and 24.04(amd64).
 
 #### Steps
 
-***Prerequisites:***
+***Prerequisites***:
+
     - Install [Vim](https://github.com/vim/vim#installation). Version >= 9.2.1470
     - Install [Plug](https://github.com/junegunn/vim-plug#installation)
 
 1. Add plugin to your vim configuration file `~/.vimrc`
+
 For instance:
 ```vim
 call plug#begin()
@@ -78,15 +82,18 @@ call plug#end()
 ```
 2. Install plugin using a corresponding command in the Vim `:PlugInstall`
 
-**NOTE** The example above is a preferable and easiest way to install Vim GCP+.
-First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
-have to compile everything manually.
+> [!NOTE]
+> The example above is a preferable and easiest way to install Vim GCP+.
+> First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
+> have to compile everything manually.
 
-3. Set global variable in your vim configuration file `~/.vimrc`
+3. Set the global variable in your vim configuration file `~/.vimrc`
+
 Default: `0`
 ```vim
 let g:go_decl_plugin_enabled=1
 ```
+
 
 ### MacOS
 
