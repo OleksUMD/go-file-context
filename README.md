@@ -38,6 +38,7 @@ code in Go and Vimscript. Now it is a quite fast and ready-to-use helpful plugin
 
 <img width="800" height="416" alt="intro" src="https://github.com/user-attachments/assets/91a918e4-fd23-47c0-b676-0ebe86fba39d"/>
 
+
 > Answers No One Asked For!
 > What is **GCP+**? Well, it is an acronym made from *Go Code Context Plugin*.
 > Why a plus sign at the end of it? Maybe I will add support for some more languages
@@ -131,7 +132,9 @@ vim
 :ToggleContext
 ```
 or use the default shortcut `<leader>l`(list)
+
 <img width="800" height="416" alt="toggle" src="https://github.com/user-attachments/assets/44044f4c-5c02-4205-a966-0759f37643b5" />
+
 4. After all the above, on the right side of the screen you should see a buffer with a list of the Go top-level declarations
 (if the file is not empty).
 For instance, like in the screenshot:
@@ -141,14 +144,17 @@ vim
 :JumpToContext
 ```
 or use the default shortcut `<leader>j`(jump)
+
 <img width="800" height="416" alt="jump_to" src="https://github.com/user-attachments/assets/ef4b968f-43ad-4239-a7e8-cb364b0e5b0f" />
+
 6. Inside the context buffer, move the cursor by the standard Vim motions to any line
-with a declared statement; press `<CR>`(Enter). Now you are on the corresponding
-line in the source file.
+with a declared statement; press `<CR>`(Enter). Now you are on the corresponding line in the source file.
+
 <img width="800" height="416" alt="move_to_decl" src="https://github.com/user-attachments/assets/c602647e-272a-4279-a1e0-5d3e6d16198e" />
-7. Open another .go file in the current Vim window. The context now is changed
+
+8. Open another .go file in the current Vim window. The context now is changed
 according to the file's content.
-8. Run the command `:ToggleContext` again or use the shortcut `<leader>l` to close
+9. Run the command `:ToggleContext` again or use the shortcut `<leader>l` to close
 the context buffer.
 > [!TIP]
 > If your cursor is inside the context buffer, you can press `q` to close it.
@@ -221,6 +227,7 @@ Default: `1`
 ```vim
 let g:vim_gcp_plugin_show_tip = 50
 ```
+
 <img width="800" height="416" alt="brief_tip" src="https://github.com/user-attachments/assets/0fd0a446-558b-4973-9137-1a5a8ae4d80e" />
 
 ### The `g:vim_gcp_plugin_show_pro_tip` option
