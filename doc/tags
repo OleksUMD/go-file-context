@@ -1,8 +1,0 @@
-VimGCP	vim-gcp-plugin.txt	/*VimGCP*
-g:vim_gcp_plugin_enabled	vim-gcp-plugin.txt	/*g:vim_gcp_plugin_enabled*
-g:vim_gcp_plugin_log_level	vim-gcp-plugin.txt	/*g:vim_gcp_plugin_log_level*
-vim-gcp-plugin-config	vim-gcp-plugin.txt	/*vim-gcp-plugin-config*
-vim-gcp-plugin-content	vim-gcp-plugin.txt	/*vim-gcp-plugin-content*
-vim-gcp-plugin-intro	vim-gcp-plugin.txt	/*vim-gcp-plugin-intro*
-vim-gcp-plugin-mappings	vim-gcp-plugin.txt	/*vim-gcp-plugin-mappings*
-vim-gcp-plugin.txt	vim-gcp-plugin.txt	/*vim-gcp-plugin.txt*
