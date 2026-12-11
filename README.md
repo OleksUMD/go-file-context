@@ -38,7 +38,7 @@ code in Go and Vimscript. Now it is a quite fast and ready-to-use helpful plugin
 
 <img width="800" height="416" alt="intro" src="https://github.com/user-attachments/assets/91a918e4-fd23-47c0-b676-0ebe86fba39d"/>
 
-
+---
 > Answers No One Asked For!
 >
 > 1. What is **GCP+**?
@@ -46,6 +46,7 @@ code in Go and Vimscript. Now it is a quite fast and ready-to-use helpful plugin
 >
 > 2. Why a plus sign at the end of it?
 > Maybe I will add support for some more languages in the future(not the nearest future, of course:))
+---
 
 
 Installation
