@@ -126,13 +126,11 @@ User Guide
 
 1. Install and enable the plugin. See [installation instructions](#installation)
 2. Open any file with a supported extension(currently only *.go)
-shell
-```
+```shell
 $ vim main.go
 ```
 3. Open the context's buffer window with the following command:
-vim
-```
+```vim
 :ToggleContext
 ```
 or use the default shortcut `<leader>l`(list)
@@ -143,8 +141,7 @@ or use the default shortcut `<leader>l`(list)
 (if the file is not empty).
 For instance, like in the screenshot:
 5. Move the cursor to the context buffer with the following command:
-vim
-```
+```vim
 :JumpToContext
 ```
 or use the default shortcut `<leader>j`(jump)
