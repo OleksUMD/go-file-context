@@ -33,3 +33,6 @@ go.work.sum
 # .idea/
 # .vscode/
 bin/
+
+# vim help tags
+doc/tags
