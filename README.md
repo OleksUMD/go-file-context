@@ -144,7 +144,8 @@ line in the source file.
 according to the content of the new file.
 8. Run the command `:ToggleContext` again or use the shortcut `<leader>l` to close
 the context buffer.
-> [!TIP] If your cursor is inside the context buffer you can simply press `q` to close it.
+> [!TIP]
+> If your cursor is inside the context buffer you can simply press `q` to close it.
 
 Commands
 --------
@@ -159,7 +160,8 @@ through  the `.vimrc` configuration file.
 ```vim
 nnoremap <buffer> <leader>j :JumpToContext<CR>
 ```
-> [!TIP]: To go back just press `<Enter>`.
+> [!TIP]
+> To go back just press `<Enter>`.
 
 ### The `ToggleContext` command
 
@@ -178,7 +180,8 @@ All settings are optional and have default values except the following one.
 "says Vim to use the plugin
 let g:vim_gcp_plugin_enabled = 1
 ```
->[!NOTE] Restart Vim after any setting is changed.
+> [!NOTE]
+> Restart Vim after any setting is changed.
 
 
 ### The `g:vim_gcp_plugin_log_level` option
@@ -243,7 +246,8 @@ The plugin has a simple client-sever architecture.
 Vim as the client sends absolute path of the currently active buffer to the server.
 Communication channel is [JRPC-2.0](https://www.jsonrpc.org/specification). The server is written in a pure Go.
 The response consists of the filepath and a list of lines. The client caches the response and renders the context's buffer window.
->[!NOTE]: Only .go files are supported. Everything else is ignored.
+> [!NOTE]
+> Only .go files are supported. Everything else is ignored.
 
 
 Roadmap
