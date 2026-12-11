@@ -57,15 +57,9 @@ export def StartJob()
     endif
 
     var log: logger.Logger = logger.GetLogger()
-    var binary_path = ''
-    # find path to the server executable
-    if exists('g:jrpc_server_binary_path')
-        binary_path = expand(g:jrpc_server_binary_path)
-    else
-        var plugin_root = expand('<script>:p:h:h:h')
-        var platform_exec = has('win32') || has('win64') ? '.exe' : ''
-        binary_path = plugin_root .. '/bin/jrpc_server' .. platform_exec
-    endif
+    var plugin_root = expand('<script>:p:h:h:h')
+    var platform_exec = has('win32') || has('win64') ? '.exe' : ''
+    var binary_path = plugin_root .. '/bin/jrpc_server' .. platform_exec
 
     if !executable(binary_path)
         log.Error("[Server Error]: Go server executable not found! '{binary_path}'")

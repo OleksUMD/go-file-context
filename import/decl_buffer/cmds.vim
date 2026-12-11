@@ -8,7 +8,14 @@ import '../logging/logger.vim'
 
 var IS_TOGGLE_ON: bool = false
 var IS_EXITING: bool = false
-export var SUPPORTED_EXTS = ['go']
+
+const MIN_BUFF_WIDTH: number = 40
+const MAX_BUFF_WIDTH: number = 120
+
+var buf_width: number = g:vim_gcp_plugin_buff_win_width
+if buf_width < MIN_BUFF_WIDTH || buf_width > MAX_BUFF_WIDTH
+    g:vim_gcp_plugin_buff_win_width = 40
+endif
 
 export def SetExiting(val: bool)
     IS_EXITING = val
@@ -38,7 +45,7 @@ enddef
 
 
 export def SetupLogger(): logger.Logger
-    var log_level = get(g:, 'file_ctx_plugin_log_level', 'error')
+    var log_level = get(g:, 'vim_gcp_plugin_log_level', 'error')
     var log: logger.Logger = logger.Logger.new(log_level)
     logger.SetLogger(log)
     return log
@@ -47,7 +54,7 @@ enddef
 
 def IsSupported(): bool
     var ext = expand('%:e')
-    var exts = get(g:, 'file_ctx_plugin_supported_exts', [])
+    var exts = get(g:, 'vim_gcp_plugin_supported_exts', [])
     var ft = &filetype
 
     if !empty(ext) && index(exts, ext) >= 0
@@ -59,7 +66,7 @@ enddef
 
 
 export def SetupPluginForBuffer()
-    if get(b:, 'did_ft_context_plugin', false)
+    if get(b:, 'vim_gcp_plugin_loaded', false)
         return
     endif
 
@@ -69,7 +76,7 @@ export def SetupPluginForBuffer()
 
     var log: logger.Logger = SetupLogger()
 
-    b:did_ft_context_plugin = true
+    b:vim_gcp_plugin_loaded = true
 
     jrpc.StartJob()
     log.Debug("Job started", jrpc.GetJobInfo())
@@ -79,13 +86,11 @@ export def SetupPluginForBuffer()
         autocmd BufEnter <buffer> decl_buffer.UseFileContext()
     augroup END
 
-    nnoremap <buffer> <leader>l <scriptcmd>ToggleCtxBufWindow()<CR>
-    nnoremap <buffer> <leader>f <scriptcmd>SwitchToContext()<CR>
 
-    if exists("b:undo_ft_ctx_plugin")
-        b:undo_ft_ctx_plugin ..= " | nunmap <buffer> <leader>l"
+    if exists("b:vim_gcp_plugin_undo")
+        b:vim_gcp_plugin_undo ..= " | nunmap <buffer> <leader>l"
     else
-        b:undo_ft_ctx_plugin = "nunmap <buffer> <leader>l"
+        b:vim_gcp_plugin_undo = "nunmap <buffer> <leader>l"
     endif
 enddef
 
@@ -122,4 +127,12 @@ export def SetupCtxBufferBehavior()
     augroup END
 
     autocmd! CursorHold <buffer> popup.OpenTipPopup(b:src_bufnr)
+enddef
+
+export def SetupCommands()
+    command! ToggleContext call ToggleCtxBufWindow()
+    command! JumpToContext call SwitchToContext()
+
+    nnoremap <buffer> <leader>l :ToggleContext<CR>
+    nnoremap <buffer> <leader>j :JumpToContext<CR>
 enddef

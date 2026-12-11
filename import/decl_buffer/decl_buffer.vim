@@ -29,7 +29,6 @@ var DECL_TYPES: dict<string> = {
     'c': 'const',
     'v': 'var',
 }
-const BUFF_WIDTH: number = 40
 
 if prop_type_get('target_line') == {}
     prop_type_add('target_line', {highlight: 'Normal'})
@@ -61,6 +60,10 @@ def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
     var last_line = len(getbufline(ctx_bufnr, 1, '$'))
     var text: string
     var addNL: bool = false
+
+    # limit the width of the buffer window
+    var buf_width: number = g:vim_gcp_plugin_buff_win_width
+
     for line in lines
         if len(line) != 4
             # received not enough parameters to render the line
@@ -101,9 +104,9 @@ def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
         endif
         # cleanup the text line from comments and whitespaces
         text = trim(text, ' /')
-        if len(text) >= BUFF_WIDTH
+        if len(text) >= buf_width
             # shortening the line if it is wider than the buffer window
-            text = text[ : BUFF_WIDTH - 5] .. "..."
+            text = text[ : buf_width - 5] .. "..."
         endif
 
         appendbufline(ctx_bufnr, '$', text)
@@ -265,7 +268,7 @@ export def ShowCtxWindow(current_bufnr: number)
     execute $'vertical botright sbuffer {ctx_bufnr}'
 
     # Fix the width of the buffer
-    execute 'vertical resize ' .. BUFF_WIDTH
+    execute 'vertical resize ' .. g:vim_gcp_plugin_buff_win_width
     setlocal winfixwidth
     set nonu
 

@@ -1,8 +1,8 @@
-go-declarations-context-config	go_declarations_context.txt	/*go-declarations-context-config*
-go-declarations-context-content	go_declarations_context.txt	/*go-declarations-context-content*
-go-declarations-context-intro	go_declarations_context.txt	/*file-context-intro*
-go-declarations-context-mappings	go_declarations_context.txt	/*go-declarations-context-mappings*
-g:go_decl_plugin_enabled	go_declarations_context.txt	/*g:go_decl_plugin_enabled*
-g:file_ctx_plugin_supported_exts	go_declarations_context.txt	/*g:file_ctx_plugin_supported_exts*
-g:jrpc_server_binary_path	go_declarations_context.txt	/*g:jrpc_server_binary_path*
-g:file_ctx_plugin_log_level	go_declarations_context.txt	/*g:file_ctx_plugin_log_level*
+VimGCP	vim-gcp-plugin.txt	/*VimGCP*
+g:vim_gcp_plugin_enabled	vim-gcp-plugin.txt	/*g:vim_gcp_plugin_enabled*
+g:vim_gcp_plugin_log_level	vim-gcp-plugin.txt	/*g:vim_gcp_plugin_log_level*
+vim-gcp-plugin-config	vim-gcp-plugin.txt	/*vim-gcp-plugin-config*
+vim-gcp-plugin-content	vim-gcp-plugin.txt	/*vim-gcp-plugin-content*
+vim-gcp-plugin-intro	vim-gcp-plugin.txt	/*vim-gcp-plugin-intro*
+vim-gcp-plugin-mappings	vim-gcp-plugin.txt	/*vim-gcp-plugin-mappings*
+vim-gcp-plugin.txt	vim-gcp-plugin.txt	/*vim-gcp-plugin.txt*

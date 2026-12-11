@@ -37,7 +37,7 @@ def OpenAdvancedPopup(target_bufnr: number)
     )
 
     var options = {
-        title: ' Source Code | Use j/k/h/l to scroll, Esc/q to exit.|', # Pop-up header
+        title: ' Source | Use j/k/h/l to scroll, Esc/x to exit.|', # Pop-up header
         close: 'button',            # For mouse click only
         scrollbar: true,            # Scrollbar
         minwidth: 45,
@@ -106,7 +106,7 @@ def TipPopupFilter(target_bufnr: number): func
     def Filter(winid: number, key: string): bool
         # Press Space to hide small pop-up and open
         # bigger one for more details
-        if key == ' '
+        if key == ' ' && g:vim_gcp_plugin_show_pro_tip
             popup_hide(winid)
             OpenAdvancedPopup(target_bufnr)
             return true
@@ -118,6 +118,10 @@ enddef
 
 
 export def OpenTipPopup(target_bufnr: number)
+    if !g:vim_gcp_plugin_show_tip
+        return
+    endif
+
     var props = GetCurLineProps()
 
     if empty(props)
@@ -136,9 +140,14 @@ export def OpenTipPopup(target_bufnr: number)
         {'&filetype': getbufvar(target_bufnr, '&filetype')}
     )
 
+    var ttl: number = g:vim_gcp_plugin_tip_timeout * 1000
+    var title: string = ' Source Code '
+    if g:vim_gcp_plugin_show_pro_tip
+        title ..= '| Press Space to unfold'
+    endif
     var options = {
-        title: ' Source Code | Press Space to unfold',
-        time: 3000,
+        title: title,
+        time: ttl,
         scrollbar: false,
         minwidth: 40,
         maxwidth: 40,
