@@ -40,9 +40,12 @@ code in Go and Vimscript. Now it is a quite fast and ready-to-use helpful plugin
 
 
 > Answers No One Asked For!
-> What is **GCP+**? Well, it is an acronym made from *Go Code Context Plugin*.
-> Why a plus sign at the end of it? Maybe I will add support for some more languages
-> in the future(not the nearest future, of course:))
+>
+> 1. What is **GCP+**?
+> Well, it is an acronym made from *Go Code Context Plugin*.
+>
+> 2. Why a plus sign at the end of it?
+> Maybe I will add support for some more languages in the future(not the nearest future, of course:))
 
 
 Installation

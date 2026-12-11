@@ -133,6 +133,6 @@ export def SetupCommands()
     command! ToggleContext call ToggleCtxBufWindow()
     command! JumpToContext call SwitchToContext()
 
-    nnoremap <buffer> <leader>l :ToggleContext<CR>
-    nnoremap <buffer> <leader>j :JumpToContext<CR>
+    nnoremap <leader>l :ToggleContext<CR>
+    nnoremap <leader>j :JumpToContext<CR>
 enddef
