@@ -1,3 +1,4 @@
+
 # Vim GCP+
 
 [![Lint](https://github.com/OleksUMD/go-file-context/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/lint.yml)
@@ -31,14 +32,16 @@ Contents
 Quick Intro
 -----------
 
-A tiny Vim plugin to summarize .go file content as a list of type/func/etc declarations.
+A tiny Vim plugin to summarize .go file content as a list of declarations(type, func, etc.).
 At the beginning of the development, the main goal of this project was learning how to
-code in Go and Vim scripts. Now it is a quite fast and ready-to-use helpful plugin.
+code in Go and Vimscript. Now it is a quite fast and ready-to-use helpful plugin.
+
+<img width="800" height="416" alt="intro" src="https://github.com/user-attachments/assets/91a918e4-fd23-47c0-b676-0ebe86fba39d"/>
 
 > Answers No One Asked For!
 > What is **GCP+**? Well, it is an acronym made from *Go Code Context Plugin*.
 > Why a plus sign at the end of it? Maybe I will add support for some more languages
-> in the future(not the nearest future of course:))
+> in the future(not the nearest future, of course:))
 
 
 Installation
@@ -52,7 +55,7 @@ Installation
 
 #### Supported Vim Versions
 
-The plenty of new features(enum, classes etc.) are used in the source code of the
+Plenty of new features(enums, classes, etc.) are used in the source code of the
 plugin. Even though each iteration of the development process has its own release version,
 I do not have any concerns about backward compatibility.
 
@@ -62,7 +65,7 @@ I do not have any concerns about backward compatibility.
 
 ### Linux
 
-The plugin installation and usage was tested on Ubuntu 22.04 and 24.04(amd64).
+The plugin installation and usage were tested on Ubuntu 22.04 and 24.04(amd64).
 
 ***Prerequisites:***
 
@@ -71,7 +74,7 @@ The plugin installation and usage was tested on Ubuntu 22.04 and 24.04(amd64).
 
 #### Steps
 
-1. Add plugin to your vim configuration file `~/.vimrc`.
+1. Add the plugin to your Vim configuration file `~/.vimrc`.
 For instance:
 ```vim
 call plug#begin()
@@ -81,12 +84,12 @@ Plug 'OleksUMD/go-file-context', { 'do': 'make build', 'tag': 'v0.1.19' }
 call plug#end()
 ```
   > [!TIP]
-  > The example above is a preferable and the easiest way to install Vim GCP+.
+  > The example above is preferable and the easiest way to install Vim GCP+.
   > First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
   > have to compile everything manually.
 
-2. Install plugin using a corresponding command in the Vim `:PlugInstall`
-3. Set the global variable in your vim configuration file `~/.vimrc`
+2. Install the plugin using the corresponding command in Vim `:PlugInstall`
+3. Set the global variable in your Vim configuration file `~/.vimrc`
 
 Isn't set by default
 ```vim
@@ -108,8 +111,8 @@ Features
 --------
 
 1. Show list of declarations.
-2. Show a brief summary from the source code for any declaration from the list.
-3. Show a long summary from the source code for any declaration from the list.
+2. Show brief info from the source code for any declaration from the list.
+3. Show long info from the source code for any declaration from the list.
 4. Jump directly into the source code of any declaration from the context buffer.
 
 
@@ -117,7 +120,7 @@ User Guide
 ----------
 
 1. Install and enable the plugin. See [installation instructions](#installation)
-2. Open any file with supported extension(currently only *.go)
+2. Open any file with a supported extension(currently only *.go)
 shell
 ```
 $ vim main.go
@@ -128,40 +131,43 @@ vim
 :ToggleContext
 ```
 or use the default shortcut `<leader>l`(list)
-4. After all the above, on the right side of the screen you should see
-buffer with a list of the Go top level declarations(if the file is not empty).
-For instance like on the screenshot:
-5. Move cursor to the context buffer with the following command:
+<img width="800" height="416" alt="toggle" src="https://github.com/user-attachments/assets/44044f4c-5c02-4205-a966-0759f37643b5" />
+4. After all the above, on the right side of the screen you should see a buffer with a list of the Go top-level declarations
+(if the file is not empty).
+For instance, like in the screenshot:
+5. Move the cursor to the context buffer with the following command:
 vim
 ```
 :JumpToContext
 ```
 or use the default shortcut `<leader>j`(jump)
-6. Inside the context buffer move cursor by the standard vim motions to any line
-with declared statement; press `<CR>`(Enter). Now you are on the corresponding
+<img width="800" height="416" alt="jump_to" src="https://github.com/user-attachments/assets/ef4b968f-43ad-4239-a7e8-cb364b0e5b0f" />
+6. Inside the context buffer, move the cursor by the standard Vim motions to any line
+with a declared statement; press `<CR>`(Enter). Now you are on the corresponding
 line in the source file.
-7. Open another .go file in the current vim window. The context now is changed
-according to the content of the new file.
+<img width="800" height="416" alt="move_to_decl" src="https://github.com/user-attachments/assets/c602647e-272a-4279-a1e0-5d3e6d16198e" />
+7. Open another .go file in the current Vim window. The context now is changed
+according to the file's content.
 8. Run the command `:ToggleContext` again or use the shortcut `<leader>l` to close
 the context buffer.
 > [!TIP]
-> If your cursor is inside the context buffer you can simply press `q` to close it.
+> If your cursor is inside the context buffer, you can press `q` to close it.
 
 Commands
 --------
 
-At the moment, there are only two commands available that can be overriden
+At the moment, there are only two commands available that can be overridden
 through  the `.vimrc` configuration file.
 
 ### The `JumpToContext` command
 
-`:JumpToContext` moves cursor directly to the context buffer.
+`:JumpToContext` moves the cursor directly to the context buffer.
 
 ```vim
 nnoremap <buffer> <leader>j :JumpToContext<CR>
 ```
 > [!TIP]
-> To go back just press `<Enter>`.
+> To go back, just press `<Enter>`.
 
 ### The `ToggleContext` command
 
@@ -186,7 +192,7 @@ let g:vim_gcp_plugin_enabled = 1
 
 ### The `g:vim_gcp_plugin_log_level` option
 Set the logging level on the client side of the plugin.
-This option is case insensitive.
+This option is case-insensitive.
 
 Default: `'error'`
 
@@ -195,7 +201,7 @@ let g:vim_gcp_plugin_log_level = 'Debug'
 ```
 
 ### The `g:vim_gcp_plugin_buff_win_width` option
-Set a width of the context buffer window.
+Set the width of the context buffer window.
 The min(default) value is `40` characters.
 The max value is `120` characters.
 
@@ -207,18 +213,19 @@ let g:vim_gcp_plugin_buff_win_width = 50
 
 ### The `g:vim_gcp_plugin_show_tip` option
 When the option is set to `1` the context
-buffer shows a brief information from source
-code for the current line under cursor.
+buffer shows brief information from the source
+code for the current line under the cursor.
 
 Default: `1`
 
 ```vim
 let g:vim_gcp_plugin_show_tip = 50
 ```
+<img width="800" height="416" alt="brief_tip" src="https://github.com/user-attachments/assets/0fd0a446-558b-4973-9137-1a5a8ae4d80e" />
 
 ### The `g:vim_gcp_plugin_show_pro_tip` option
-When the option is set to `1` it allows user
-unfold the small tip popup into bigger one with
+When the option is set to `1` it allows the user to
+unfold the small tip popup into a bigger one with
 more information.
 
 Default: `0`
@@ -226,6 +233,7 @@ Default: `0`
 ```vim
 let g:vim_gcp_plugin_show_pro_tip = 1
 ```
+<img width="800" height="416" alt="pro_tip" src="https://github.com/user-attachments/assets/ffce7a50-f518-453c-975a-27bda3e4e598" />
 
 ### The `g:vim_gcp_plugin_tip_timeout` option
 Duration in seconds for the tip popup.
@@ -242,20 +250,20 @@ let g:vim_gcp_plugin_tip_timeout = 5
 Architecture
 ------------
 
-The plugin has a simple client-sever architecture.
-Vim as the client sends absolute path of the currently active buffer to the server.
-Communication channel is [JRPC-2.0](https://www.jsonrpc.org/specification). The server is written in a pure Go.
-The response consists of the filepath and a list of lines. The client caches the response and renders the context's buffer window.
+The plugin has a simple client-server architecture.
+Vim, as the client, sends the absolute path of the currently active buffer to the server.
+The communication channel is [JRPC-2.0](https://www.jsonrpc.org/specification). The server is written in pure Go.
+The response consists of the file path and a list of lines. The client caches the response and renders the context's buffer window.
 > [!NOTE]
 > Only .go files are supported. Everything else is ignored.
 
 
 Roadmap
 -------
-1. Bugs fixes.
+1. Bug fixes.
 2. Writing tests on the client side.
 2. Code cleanup and small refactoring/improvements on the client side.
 3. Logger overthinking and refactoring.
-4. More customizable colorscheme.
-5. Reuse the server that is already running, instead of launching the new one everytime vim is opened.
+4. More customizable color scheme.
+5. Reuse the server that is already running, instead of launching a new one every time Vim is opened.
 6. Add support for other languages(Python, C/C++, Rust, maybe vim9script itself)
