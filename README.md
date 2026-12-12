@@ -66,6 +66,9 @@ I do not have any concerns about backward compatibility.
 
 > [!NOTE]
 > NeoVim doesn't support vim9script as far as I know, so the plugin probably won't work
+>
+> The vast majority of Vim plugin managers(probably all of them) require [Git](https://git-scm.com/install/linux)
+> on the board
 
 
 ### Linux
@@ -113,12 +116,42 @@ let g:vim_gcp_plugin_enabled=1
 ```
 
 
-### MacOS
-
-***Has not been tested yet***
-
-
 ### Windows
+
+The plugin installation and usage were tested on Windows 10/11(amd64).
+
+> [!NOTE]
+> The tests were carried out using [an official Microsoft](https://www.microsoft.com/en-us/software-download/windows11) `.iso` image in the VirtulBox.
+
+***Prerequisites:***
+
+  - Install [Vim](https://github.com/vim/vim#installation). Version >= 9.2.1470
+  - Install [Plug](https://github.com/junegunn/vim-plug#installation) or [Vundle](https://github.com/vundlevim/vundle.vim)
+  - Install [Go](https://go.dev/doc/install). Version >= 1.26.11
+
+#### Steps
+
+1. Add the plugin to your Vim configuration file `~\_vimrc`.
+For instance:
+```vim
+call plug#begin('~\vimfiles\plugged')
+
+" ... some other plugin might be here
+Plug 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+call plug#end()
+```
+
+or Vundle example:
+```vim
+call vundle#begin('~\vimfiles\plugged')
+
+" ... some other plugin might be here
+Plugin 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+call vundle#end()
+```
+
+
+### MacOS
 
 ***Has not been tested yet***
 
@@ -177,6 +210,9 @@ Commands
 At the moment, there are only two commands available that can be overridden
 through  the `.vimrc` configuration file.
 
+> [!TIP]
+> The default `<leader>` key in Vim is a backslash - `\`.
+
 ### The `JumpToContext` command
 
 `:JumpToContext` moves the cursor directly to the context buffer.
@@ -201,7 +237,6 @@ In case the installation failed, you can try to rebuild the server's binary.
 It is better do not touch this command unless you are 100% sure what you are doing.
 
 `:RebuildGCPServer` rebuilds the server's binary
-
 
 
 Settings
@@ -287,6 +322,7 @@ The response consists of the file path and a list of lines. The client caches th
 
 Roadmap
 -------
+
 1. Bug fixes.
 2. Writing tests on the client side.
 2. Code cleanup and small refactoring/improvements on the client side.
