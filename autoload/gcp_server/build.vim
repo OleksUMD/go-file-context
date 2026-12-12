@@ -2,14 +2,11 @@
 " .vimrc does not fail on runtime
 
 if v:version < 902
-    let major: number = v:version / 100
-    let minor: number = v:version % 100
-    let patch: number = v:versionlong % 10000
-    let current_version: string = printf("%d.%d.%04d", major, minor, patch)
-    echo printf(
-        'The Vim GCP+ plugin requires Vim version 9.2 or higher. The current Vim version is %s',
-        current_version
-    )
+    let major = v:version / 100
+    let minor = v:version % 100
+    let patch = v:versionlong % 10000
+    let current_version = printf("%d.%d.%04d", major, minor, patch)
+    echo printf('The Vim GCP+ plugin requires Vim version 9.2 or higher. The current Vim version is %s', current_version)
     finish
 endif
 

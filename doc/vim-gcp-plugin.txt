@@ -105,5 +105,10 @@ Default mapping is:
 nnoremap <buffer> <leader>l :ToggleContext<CR>
 ```
 
+-------------------------------------------------------------------------------
+The *:RebuildGCPServer* command
+
+Rebuilds the server's binary
+
 ==============================================================================
  vim:tw=78:ts=8:ft=help:norl:

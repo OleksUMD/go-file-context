@@ -68,3 +68,4 @@ augroup ContextLogViewerSetup
 augroup END
 
 call ctx_buf_cmds.SetupCommands()
+command! -narg=* RebuildGCPServer call gcp_server#build#run(<f-args>)
