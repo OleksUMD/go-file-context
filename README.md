@@ -75,7 +75,8 @@ The plugin installation and usage were tested on Ubuntu 22.04 and 24.04(amd64).
 ***Prerequisites:***
 
   - Install [Vim](https://github.com/vim/vim#installation). Version >= 9.2.1470
-  - Install [Plug](https://github.com/junegunn/vim-plug#installation)
+  - Install [Plug](https://github.com/junegunn/vim-plug#installation) or [Vundle](https://github.com/vundlevim/vundle.vim)
+  - Install [Go](https://go.dev/doc/install). Version >= 1.26.11
 
 #### Steps
 
@@ -85,9 +86,19 @@ For instance:
 call plug#begin()
 
 " ... some other plugin might be here
-Plug 'OleksUMD/go-file-context', { 'do': 'make build', 'tag': 'v0.1.19' }
+Plug 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
 call plug#end()
 ```
+
+or Vundle example:
+```vim
+call vundle#begin()
+
+" ... some other plugin might be here
+Plugin 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+call vundle#end()
+```
+
   > [!TIP]
   > The example above is preferable and the easiest way to install Vim GCP+.
   > First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
@@ -183,6 +194,14 @@ nnoremap <buffer> <leader>j :JumpToContext<CR>
 ```vim
 nnoremap <buffer> <leader>l :ToggleContext<CR>
 ```
+
+### The `RebuildGCPServer` command
+
+In case the installation failed, you can try to rebuild the server's binary.
+It is better do not touch this command unless you are 100% sure what you are doing.
+
+`:RebuildGCPServer` rebuilds the server's binary
+
 
 
 Settings
