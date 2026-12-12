@@ -15,3 +15,10 @@ repos:
       language: golang
       require_serial: true
       pass_filenames: false
+    - id: gotest
+      name: go-test
+      entry: make test
+      types: [go]
+      language: golang
+      require_serial: true
+      pass_filenames: false
