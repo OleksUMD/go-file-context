@@ -1,5 +1,17 @@
 vim9script
 
+if v:version < 902
+    var major: number = v:version / 100
+    var minor: number = v:version % 100
+    var patch: number = v:versionlong % 10000
+    var current_version: string = printf("%d.%d.%04d", major, minor, patch)
+    echo printf(
+        'The Vim GCP+ plugin requires Vim version 9.2 or higher. The current Vim version is %s',
+        current_version
+    )
+    finish
+endif
+
 if !exists('g:vim_gcp_plugin_enabled') || !g:vim_gcp_plugin_enabled
     finish
 endif

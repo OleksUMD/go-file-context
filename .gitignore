@@ -32,7 +32,10 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Directories with binaries and distributions
 bin/
+dist/
 
 # vim help tags
 doc/tags
