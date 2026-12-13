@@ -1,4 +1,5 @@
-GO_VERSION = $(shell go version)
+GO_VERSION := $(shell go version)
+VIM_VERSION := $(shell vim --version | head -n1)
 OS_ARCH = $(word 4, $(GO_VERSION))
 OS = $(word 1,$(subst /, ,$(OS_ARCH)))
 ARCH = $(word 2,$(subst /, ,$(OS_ARCH)))
@@ -11,14 +12,28 @@ endif
 .PHONY: build check-go-version test coverage
 
 check-go-version:
-ifeq ($(GO_VERSION) | $(grep -E 'go1\.2[0-9]'),) # empty result from egrep
+ifeq ($(shell echo '$(GO_VERSION)' | grep -E 'go1\.2[0-9]'),) # empty result from grep
 	$(error wrong go version: $(GO_VERSION))
 else
-	@echo "Found Go version: $(GO_VERSION)"
+	@echo "\nFound Go version: $(GO_VERSION)"
 endif
 
-test: check-go-version
+check-vim-version:
+ifeq ($(shell echo '$(VIM_VERSION)' | grep -E '^VIM.*9\.[2]'),) # empty result from grep
+	$(error wrong Vim version: $(VIM_VERSION))
+else
+	@echo "\nFound Vim version: $(VIM_VERSION)"
+endif
+
+test-server: check-go-version
+	@echo "Testing Go Server...\n"
 	go -C file_parser test -v -covermode=atomic -coverprofile=coverage.out ./...
+
+test-client: check-vim-version
+	@echo "Testing the Vim client...\n"
+	vim -u NONE -i NONE -N -X -es -S tests/run_tests.vim
+
+test: test-server test-client
 
 lint: check-go-version
 	@cd file_parser && \

@@ -8,9 +8,18 @@ var CHANNEL_ID: channel = null_channel
 var CALLBACKS: dict<func> = {}
 
 
-def ValidateResponse(msg: string): dict<any>
-    var response: dict<any> = json_decode(msg)
+export def ValidateServerResponse(msg: string): dict<any>
     var log: logger.Logger = logger.GetLogger()
+    var response: dict<any>
+    try
+        response = json_decode(msg)
+    catch
+        log.Error(
+            $"[RPC Error]: Cannot decode server message -> {v:exception}:{v:throwpoint}"
+        )
+        return {}
+    endtry
+
     if has_key(response, 'error') && !empty(response.error)
         log.Error( $"[RPC Error]: {response.error.message}")
         return {}
@@ -28,7 +37,7 @@ def ValidateResponse(msg: string): dict<any>
     endif
 
     if !has_key(CALLBACKS, rpc_id)
-        log.Error("[Callback Error]: There is no callback for the ID -> {response.id}")
+        log.Error($"[Callback Error]: There is no callback for the ID -> {response.id}")
         return {}
     endif
 
@@ -38,7 +47,7 @@ enddef
 
 # Channel response processor
 def OnChannelMessage(ch: channel, msg: string)
-    var response = ValidateResponse(msg)
+    var response = ValidateServerResponse(msg)
     if empty(response)
         return
     endif
