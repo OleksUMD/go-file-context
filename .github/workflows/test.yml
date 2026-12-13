@@ -9,7 +9,24 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  test-client:
+    if: ${{ github.event_name == 'pull_request' ||  github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - name: Checkout source
+      uses: actions/checkout@v4
+    - name: Install Vim
+      uses: rhysd/action-setup-vim@v1
+      with:
+        version: v9.2.1470
+    - name: Show Vim version
+      run: vim --version | head -n1
+    - name: Run Vim tests
+      shell: bash
+      run: make test-client
+  test-server:
     if: ${{ github.event_name == 'pull_request' ||  github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -26,7 +43,7 @@ jobs:
         cache-dependency-path: './file_parser/go.sum'
     - name: Run Tests
       shell: bash
-      run: make test
+      run: make test-server
     - name: Compute total coverage
       id: cov
       run: |
@@ -34,7 +51,7 @@ jobs:
         echo "total=$total" >> "$GITHUB_OUTPUT"
 
     - name: Update coverage badge
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' }}
       uses: schneegans/dynamic-badges-action@v1.7.0
       with:
         auth: ${{ secrets.GIST_TOKEN }}

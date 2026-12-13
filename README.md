@@ -54,9 +54,14 @@ Installation
 
 ### Requirements
 
+> [!NOTE]
+> The information from the table below doesn't mean that the plugin won't work on your
+> machine. The table shows what kind of the OS environment was used to test it.
+
 | Min(recommended) Vim Version | Go Compiler Version |         Platform/OS        |
 |------------------------------|---------------------|----------------------------|
 |             9.2.1470         |      1.26.11        |  Ubuntu 22.04/24.04 x86_64 |
+|             9.2.1514         |      1.26.3         |    Windows 10/11 x86_64    |
 
 #### Supported Vim Versions
 
