@@ -1,10 +1,10 @@
-package go_parser
+package resolver
 
 import (
 	"context"
 	"testing"
 
-	"github.com/OleksUMD/go-file-context/request"
+	"github.com/OleksUMD/go-file-context/types"
 	"github.com/OleksUMD/go-file-context/utils"
 	"github.com/stretchr/testify/assert"
 )
@@ -15,7 +15,7 @@ func TestParseGoHandler_Success(t *testing.T) {
 	defer utils.CleanupPath(path)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	req := &request.ParseFileRequest{
+	req := &types.ParseFileRequest{
 		FilePath: path,
 	}
 	resp, err := ParseGo(ctx, req)
@@ -30,7 +30,7 @@ func TestParseGoHandler_FailedInvalidFile(t *testing.T) {
 	defer utils.CleanupPath(path)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	req := &request.ParseFileRequest{
+	req := &types.ParseFileRequest{
 		FilePath: path,
 	}
 	resp, err := ParseGo(ctx, req)
@@ -41,7 +41,7 @@ func TestParseGoHandler_FailedInvalidFile(t *testing.T) {
 func TestParseGoHandler_Failed(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	req := &request.ParseFileRequest{
+	req := &types.ParseFileRequest{
 		FilePath: "/does/not/exist.go",
 	}
 	resp, err := ParseGo(ctx, req)
@@ -52,7 +52,7 @@ func TestParseGoHandler_Failed(t *testing.T) {
 func TestParseGoHandler_ClosedCtx(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	req := &request.ParseFileRequest{
+	req := &types.ParseFileRequest{
 		FilePath: "/does/not/matter.go",
 	}
 	resp, err := ParseGo(ctx, req)

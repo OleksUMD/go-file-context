@@ -14,8 +14,7 @@ import (
 	"testing"
 
 	"github.com/OleksUMD/go-file-context/logging"
-	go_prsr "github.com/OleksUMD/go-file-context/parser"
-	"github.com/OleksUMD/go-file-context/request"
+	"github.com/OleksUMD/go-file-context/types"
 	"github.com/OleksUMD/go-file-context/utils"
 	"github.com/stretchr/testify/assert"
 )
@@ -37,7 +36,7 @@ func TestJRPCSingleNotification(t *testing.T) {
 func TestJRPCSingleRequest_Success(t *testing.T) {
 	defer cleanupOnPanic()
 	ctx := context.Background()
-	paramsReq := request.ParseFileRequest{
+	paramsReq := types.ParseFileRequest{
 		FilePath: tmpFileAbsPath,
 	}
 	paramJson, err := json.Marshal(&paramsReq)
@@ -65,7 +64,7 @@ func TestJRPCSingleRequest_Success(t *testing.T) {
 func TestJRPCSingleRequest_FileDoesNotExist(t *testing.T) {
 	defer cleanupOnPanic()
 	ctx := context.Background()
-	paramsReq := request.ParseFileRequest{
+	paramsReq := types.ParseFileRequest{
 		FilePath: fileDoesNotExist,
 	}
 	paramJson, err := json.Marshal(&paramsReq)
@@ -86,7 +85,7 @@ func TestJRPCSingleRequest_FileDoesNotExist(t *testing.T) {
 	assert.NotNil(t, resp.ID)
 	assert.Equal(t, id, *resp.ID)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, ErrorInternal, resp.Error.Code)
+	assert.Equal(t, types.ErrorInternal, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -103,7 +102,7 @@ func TestJRPCSingleRequest_InvalidJson(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
 	assert.Nil(t, resp.ID)
-	assert.Equal(t, ErrorInvalidJson, resp.Error.Code)
+	assert.Equal(t, types.ErrorInvalidJson, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -119,7 +118,7 @@ func TestJRPCSingleRequest_InvalidBody(t *testing.T) {
 	resp, err := decodeResponse(sw.Bytes())
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, ErrorInvalidRequest, resp.Error.Code)
+	assert.Equal(t, types.ErrorInvalidRequest, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -137,14 +136,14 @@ func TestJRPCSingleRequest_InvalidParams(t *testing.T) {
 	resp, err := decodeResponse(sw.Bytes())
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, ErrorInvalidRequest, resp.Error.Code)
+	assert.Equal(t, types.ErrorInvalidParams, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
 func TestJRPCSingleRequest_UnknownMethod(t *testing.T) {
 	defer cleanupOnPanic()
 	ctx := context.Background()
-	paramsReq := request.ParseFileRequest{
+	paramsReq := types.ParseFileRequest{
 		FilePath: tmpFileAbsPath,
 	}
 	paramJson, err := json.Marshal(&paramsReq)
@@ -158,7 +157,7 @@ func TestJRPCSingleRequest_UnknownMethod(t *testing.T) {
 	resp, err := decodeResponse(sw.Bytes())
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
-	assert.Equal(t, ErrorMethodNotFound, resp.Error.Code)
+	assert.Equal(t, types.ErrorMethodNotFound, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -176,7 +175,7 @@ func TestJRPCBatchNotification(t *testing.T) {
 func TestJRPCBatchRequest_Success(t *testing.T) {
 	defer cleanupOnPanic()
 	ctx := context.Background()
-	paramsReq := request.ParseFileRequest{
+	paramsReq := types.ParseFileRequest{
 		FilePath: tmpFileAbsPath,
 	}
 	paramJson, err := json.Marshal(&paramsReq)
@@ -211,7 +210,7 @@ func TestJRPCBatchRequest_InvalidJson(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
 	assert.Nil(t, resp.ID)
-	assert.Equal(t, ErrorInvalidJson, resp.Error.Code)
+	assert.Equal(t, types.ErrorInvalidJson, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 
 }
@@ -231,7 +230,7 @@ func TestJRPCBatchRequest_InvalidBody(t *testing.T) {
 	respObj := resp[0]
 	assert.NotNil(t, respObj.Error)
 	assert.Nil(t, respObj.ID)
-	assert.Equal(t, ErrorInvalidRequest, respObj.Error.Code)
+	assert.Equal(t, types.ErrorInvalidRequest, respObj.Error.Code)
 	assert.Nil(t, respObj.Result)
 }
 
@@ -246,7 +245,7 @@ func TestJRPCBatchRequest_EmptyBatch(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.Error)
 	assert.Nil(t, resp.ID)
-	assert.Equal(t, ErrorInvalidRequest, resp.Error.Code)
+	assert.Equal(t, types.ErrorInvalidRequest, resp.Error.Code)
 	assert.Nil(t, resp.Result)
 }
 
@@ -259,22 +258,22 @@ func TestServerPrivateMethods(t *testing.T) {
 	assert.NotNil(t, serv)
 	resp := serv.encode(func() { return })
 	assert.Nil(t, resp)
-	rpcErr := &Error{
-		Code:    ErrorInvalidRequest,
+	rpcErr := &types.Error{
+		Code:    types.ErrorInvalidRequest,
 		Message: "Test",
 	}
-	convErr := toRPCError(rpcErr)
+	convErr := types.ToRPCError(rpcErr)
 	assert.ErrorIs(t, rpcErr, convErr)
 
-	err := serv.write([]byte("Too long"))
+	err := serv.send([]byte("Too long"))
 	assert.NotNil(t, err)
-	err = serv.writer.write([]byte("Too long"))
+	err = serv.conn.Send([]byte("Too long"))
 	assert.NotNil(t, err)
 	err = nil
 
 	errData := serv.processBatch(ctx, []byte("test invalid string"))
 	assert.NotNil(t, errData)
-	var errResp Response
+	var errResp types.Response
 	err = json.Unmarshal(errData, &errResp)
 	assert.Nil(t, err)
 	assert.NotNil(t, errResp)
@@ -288,7 +287,6 @@ func TestServerPrivateMethods(t *testing.T) {
 
 func runServer(ctx context.Context, r io.Reader, w io.Writer) error {
 	serv := createServer(ctx, r, w)
-	serv.RegisterMethod("Plugin.Parse.Go", go_prsr.ParseGo)
 	return serv.Run(ctx)
 }
 
@@ -308,16 +306,16 @@ func getTestFilePath() string {
 	return filepath.Join(dir, fileName)
 }
 
-func decodeResponse(data []byte) (*Response, error) {
-	var resp Response
+func decodeResponse(data []byte) (*types.Response, error) {
+	var resp types.Response
 	if err := json.Unmarshal(data, &resp); err != nil {
 		return nil, err
 	}
 	return &resp, nil
 }
 
-func decodeBatchResponse(data []byte) ([]Response, error) {
-	var res []Response
+func decodeBatchResponse(data []byte) ([]types.Response, error) {
+	var res []types.Response
 	if err := json.Unmarshal(data, &res); err != nil {
 		return nil, err
 	}

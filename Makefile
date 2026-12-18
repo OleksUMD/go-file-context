@@ -27,7 +27,7 @@ endif
 
 test-server: check-go-version
 	@echo "Testing Go Server...\n"
-	go -C file_parser test -v -covermode=atomic -coverprofile=coverage.out ./...
+	go -C server/gateway test -v -covermode=atomic -coverprofile=coverage.out ./...
 
 test-client: check-vim-version
 	@echo "Testing the Vim client...\n"
@@ -36,14 +36,14 @@ test-client: check-vim-version
 test: test-server test-client
 
 lint: check-go-version
-	@cd file_parser && \
-		golangci-lint -c ../.golangci.yaml run --new-from-rev HEAD ./... && \
-		cd ..
+	@cd server/gateway && \
+		golangci-lint -c ../../.golangci.yaml run --new-from-rev HEAD ./... && \
+		cd ../..
 
-coverage: check-go-version
-	go -C file_parser tool cover -func=coverage.out
+coverage: test-server
+	go -C server/gateway tool cover -func=coverage.out
 
 build: check-go-version
 	@echo "The server is compiling..."
-	@GOOS=$(OS) GOARCH=$(ARCH) go -C file_parser build -o ../bin/$(BIN_NAME) ./cmd
+	@GOOS=$(OS) GOARCH=$(ARCH) go -C server/gateway build -o ../../bin/$(BIN_NAME) ./cmd
 	@echo "Success!"

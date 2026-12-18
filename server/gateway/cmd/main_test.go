@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	jrpc_server "github.com/OleksUMD/go-file-context/server"
+	"github.com/OleksUMD/go-file-context/types"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -65,7 +65,7 @@ func TestEntrypoint(t *testing.T) {
 	reader := bufio.NewReader(outR)
 	data, err := io.ReadAll(reader)
 	assert.NoError(t, err)
-	var resp jrpc_server.Response
+	var resp types.Response
 	err = json.Unmarshal(data, &resp)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp.ID)

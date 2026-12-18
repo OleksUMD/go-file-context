@@ -1,4 +1,6 @@
-package jrpc_server
+package types
+
+import "errors"
 
 const (
 	ErrorParseError     = -32700
@@ -35,4 +37,12 @@ func NewInvalidJsonError(message string) *Error {
 
 func NewInternalError(err error) *Error {
 	return NewError(ErrorInternal, "Internal error", err.Error())
+}
+
+func ToRPCError(err error) *Error {
+	var e *Error
+	if errors.As(err, &e) {
+		return e
+	}
+	return NewInternalError(err)
 }
