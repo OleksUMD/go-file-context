@@ -1,10 +1,10 @@
-package jrpc_server
+package types
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 
-	"github.com/OleksUMD/go-file-context/request"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -21,10 +21,13 @@ func TestError(t *testing.T) {
 func TestValidateRequest(t *testing.T) {
 	var id = "1"
 	var err *Error
+	params := ParseFileRequest{FilePath: "/path/to/file.go"}
+	jsonEncodedParams, jerr := json.Marshal(&params)
+	assert.NoError(t, jerr)
 	req := &Request{
 		Method:  "Test.Method",
 		ID:      &id,
-		Params:  &request.ParseFileRequest{FilePath: "/path/to/file.go"},
+		Params:  jsonEncodedParams,
 		JSONRPC: "2.0",
 	}
 	err = req.Validate()

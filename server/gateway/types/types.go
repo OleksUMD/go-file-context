@@ -1,24 +1,31 @@
-package jrpc_server
+package types
 
 import (
+	"encoding/json"
 	"fmt"
-
-	"github.com/OleksUMD/go-file-context/request"
-	"github.com/OleksUMD/go-file-context/response"
 )
 
 type Request struct {
-	JSONRPC string                    `json:"jsonrpc"`
-	Method  string                    `json:"method"`
-	Params  *request.ParseFileRequest `json:"params,omitempty"`
-	ID      *string                   `json:"id,omitempty"`
+	JSONRPC string          `json:"jsonrpc"`
+	Method  string          `json:"method"`
+	Params  json.RawMessage `json:"params,omitempty"`
+	ID      *string         `json:"id,omitempty"`
 }
 
 type Response struct {
-	JSONRPC string                   `json:"jsonrpc"`
-	Result  *response.ParserResponse `json:"result,omitempty"`
-	Error   *Error                   `json:"error,omitempty"`
-	ID      *string                  `json:"id,omitempty"`
+	JSONRPC string          `json:"jsonrpc"`
+	Result  *ParserResponse `json:"result,omitempty"`
+	Error   *Error          `json:"error,omitempty"`
+	ID      *string         `json:"id,omitempty"`
+}
+
+type ParseFileRequest struct {
+	FilePath string `json:"filepath"`
+}
+
+type ParserResponse struct {
+	FilePath string   `json:"filepath"`
+	Lines    [][4]int `json:"lines"`
 }
 
 type Error struct {
@@ -48,7 +55,7 @@ func (r *Request) Validate() *Error {
 			Message: "Method is required",
 		}
 	}
-	if r.ID != nil && (r.Params == nil || *r.Params == (request.ParseFileRequest{})) {
+	if r.ID != nil && r.Params == nil {
 		return &Error{
 			Code:    ErrorInvalidRequest,
 			Message: "Params is invalid or absent",
@@ -58,7 +65,7 @@ func (r *Request) Validate() *Error {
 	return nil
 }
 
-func NewResponse(id *string, result *response.ParserResponse, err *Error) *Response {
+func NewResponse(id *string, result *ParserResponse, err *Error) *Response {
 	return &Response{
 		JSONRPC: "2.0",
 		Result:  result,
@@ -78,6 +85,6 @@ func NewInvalidRequestError(msg string) *Error {
 	}
 }
 
-func NewSuccessResponse(id *string, result *response.ParserResponse) *Response {
+func NewSuccessResponse(id *string, result *ParserResponse) *Response {
 	return NewResponse(id, result, nil)
 }

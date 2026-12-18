@@ -1,4 +1,4 @@
-package jrpc_server
+package types
 
 import (
 	"errors"
