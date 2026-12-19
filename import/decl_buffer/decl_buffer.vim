@@ -334,7 +334,7 @@ export def RefreshContext()
         log.Error("[Refresh: error] There is no attached context buffer to the file")
         return
     endif
-    jrpc.SendFileToParse(calling_bufnr, RefreshCallback)
+    jrpc.SendFileToParse(calling_bufnr, RefreshCallback, true)
 enddef
 
 

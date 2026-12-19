@@ -17,11 +17,11 @@ type ParserResolver struct {
 	handlers map[string]types.ParserHandler
 	logger   *slog.Logger
 	mu       sync.Mutex
-	cache    map[string]*types.Response
+	cache    map[string]*types.ParserResponse
 }
 
 func NewParserResolver(logger *slog.Logger) *ParserResolver {
-	cache := make(map[string]*types.Response)
+	cache := make(map[string]*types.ParserResponse)
 	handlers := make(map[string]types.ParserHandler)
 	parserResolver := &ParserResolver{logger: logger, cache: cache, handlers: handlers}
 	parserResolver.registerMethod("Plugin.Parse.Go", ParseGo)
@@ -34,6 +34,7 @@ func (pr *ParserResolver) registerMethod(method string, h types.ParserHandler) {
 }
 
 func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res *types.Response) {
+	var err error
 	if verr := req.Validate(); verr != nil {
 		return types.NewErrorResponse(req.ID, verr)
 	}
@@ -51,11 +52,12 @@ func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res 
 		return types.NewErrorResponse(req.ID, types.NewInvalidParamsError("invalid or missed parameters"))
 	}
 
-	resp, ok := pr.cache[parserParams.FilePath]
-	if ok && resp.Error == nil {
-		return resp
+	result, ok := pr.cache[parserParams.FilePath]
+	if !ok || parserParams.Refresh {
+		pr.logger.Error("OK is ", "ok", ok)
+		pr.logger.Error("Refresh is ", "Refresh", parserParams.Refresh)
+		result, err = handler(ctx, &parserParams)
 	}
-	result, err := handler(ctx, &parserParams)
 	if err != nil {
 		res = types.NewErrorResponse(req.ID, types.ToRPCError(err))
 	} else {
@@ -64,6 +66,6 @@ func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res 
 	}
 	pr.mu.Lock()
 	defer pr.mu.Unlock()
-	pr.cache[parserParams.FilePath] = res
+	pr.cache[parserParams.FilePath] = result
 	return
 }

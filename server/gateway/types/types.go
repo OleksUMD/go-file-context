@@ -21,6 +21,7 @@ type Response struct {
 
 type ParseFileRequest struct {
 	FilePath string `json:"filepath"`
+	Refresh  bool   `json:"refresh"`
 }
 
 type ParserResponse struct {

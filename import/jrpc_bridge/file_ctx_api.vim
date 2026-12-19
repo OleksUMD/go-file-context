@@ -4,7 +4,7 @@ import "../utils/uuidgen.vim" as uuid
 import "./bridge.vim"
 
 
-export def SendFileToParse(calling_buf: number, CallbackFunc: func)
+export def SendFileToParse(calling_buf: number, CallbackFunc: func, refresh: bool = false)
     var filepath = getbufvar(calling_buf, 'filepath')
 
     var id = uuid.GenerateUuid4()
@@ -13,5 +13,5 @@ export def SendFileToParse(calling_buf: number, CallbackFunc: func)
             CallbackFunc(calling_buf, result.lines)
         }
 
-    bridge.SendRPCRequest(id, "Plugin.Parse.Go", { filepath: filepath }, Callback)
+    bridge.SendRPCRequest(id, "Plugin.Parse.Go", { filepath: filepath, refresh: refresh }, Callback)
 enddef

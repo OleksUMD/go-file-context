@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/OleksUMD/go-file-context/resolver"
 	"github.com/OleksUMD/go-file-context/types"
@@ -16,10 +17,13 @@ import (
 type Server struct {
 	notificationHandlers map[string]types.NotificationHandler
 	resolver             resolver.IResolver
+	clients              map[string]bool
 	logger               *slog.Logger
 	maxInFlight          int
 	wg                   sync.WaitGroup
+	mu                   sync.Mutex
 	lines                chan []byte
+	clientsEmpty         chan bool
 	conn                 IConnection
 }
 
@@ -38,6 +42,8 @@ func NewServer(logger *slog.Logger, in io.Reader, out io.Writer, opts JRPCServer
 		notificationHandlers: make(map[string]types.NotificationHandler),
 		logger:               logger,
 		lines:                make(chan []byte),
+		clientsEmpty:         make(chan bool, 1),
+		clients:              make(map[string]bool),
 		conn:                 conn,
 		resolver:             resolver,
 		maxInFlight:          maxInFlight,
@@ -148,7 +154,41 @@ func (s *Server) processMessage(ctx context.Context, raw json.RawMessage) *types
 }
 
 func (s *Server) resolveNotification(ctx context.Context, req *types.Request) *types.Response {
+	if req.Method == "Client.LifeEvent" {
+		var params types.ClientNotification
+		err := json.Unmarshal(req.Params, &params)
+		if err != nil {
+			s.logger.Error("Invalid notification params", "params", string(req.Params))
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		switch params.Event {
+		case types.ClientStart:
+			s.clients[params.ClientId] = true
+		case types.ClientStop:
+			s.clients[params.ClientId] = false
+		}
+	}
 	return nil
+}
+
+func (s *Server) ActiveClients() bool {
+	var stillActive bool
+	for {
+		if len(s.clients) == 0 {
+			continue
+		}
+		for _, v := range s.clients {
+			if v {
+				stillActive = true
+			}
+		}
+		if stillActive {
+			time.Sleep(time.Millisecond * 500)
+			continue
+		}
+		return stillActive
+	}
 }
 
 func (s *Server) send(data []byte) error {

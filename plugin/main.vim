@@ -31,8 +31,13 @@ endif
 if !exists('g:vim_gcp_plugin_show_pro_tip')
     g:vim_gcp_plugin_show_pro_tip = 0
 endif
+
 if !exists('g:vim_gcp_plugin_log_level')
     g:vim_gcp_plugin_log_level = 'error'
+endif
+
+if !exists('g:vim_gcp_show_server_logs')
+    g:vim_gcp_show_server_logs = 0
 endif
 
 g:vim_gcp_plugin_supported_exts = ['go']
