@@ -4,9 +4,9 @@ import json
 import sys
 import os
 
-classType = ord('c')
+classType = ord('C')
 funcType = ord('f')
-varType = ord('v')
+constType = ord('c')
 
 
 
@@ -21,7 +21,7 @@ def file_parser(path: str) ->list[tuple[int, 4]]:
             nameStart = 0
             match decl:
                 case ast.Assign():
-                    kind = varType
+                    kind = constType
                     if not decl.targets:
                         continue
                     targets = decl.targets[0]

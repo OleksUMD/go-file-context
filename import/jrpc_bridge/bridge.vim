@@ -23,7 +23,7 @@ export def ValidateServerResponse(msg: string): dict<any>
     endtry
 
     if has_key(response, 'error') && !empty(response.error)
-        log.Error( $"[RPC Error]: {response.error.message}")
+        log.Error( $"[RPC Error]: Server Response Error -> {response.error}: ")
         return {}
     endif
 

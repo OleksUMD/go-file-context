@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"strings"
 	"sync"
 
 	"github.com/OleksUMD/go-file-context/types"
@@ -30,7 +31,7 @@ func NewParserResolver(logger *slog.Logger) *ParserResolver {
 }
 
 func (pr *ParserResolver) registerMethod(method string, h types.ParserHandler) {
-	pr.handlers[method] = h
+	pr.handlers[strings.ToLower(method)] = h
 }
 
 func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res *types.Response) {
@@ -48,7 +49,7 @@ func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res 
 		return types.NewErrorResponse(req.ID, verr)
 	}
 
-	handler, ok := pr.handlers[req.Method]
+	handler, ok := pr.handlers[strings.ToLower(req.Method)]
 	if !ok {
 		return types.NewErrorResponse(req.ID, types.NewMethodNotFoundError(req.Method))
 	}

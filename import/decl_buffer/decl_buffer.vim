@@ -1,7 +1,8 @@
 vim9script
 
-import "../jrpc_bridge/file_ctx_api.vim" as jrpc
+import '../jrpc_bridge/file_ctx_api.vim' as jrpc
 import '../logging/logger.vim'
+import './draw_buffer.vim' as drawer
 
 export var CTX_BUFF_WIN_ID = -1  # ID of the context tab
 
@@ -18,18 +19,6 @@ var COMMON_BUF_OPTS: dict<any> = {
     'is_temp_buff': true,
     'src_bufnr': -1
 }
-var DECL_TYPES: dict<string> = {
-    'p': 'package',
-    'i': 'import',
-    'I': 'interface',
-    'f': 'func',
-    'm': 'method',
-    't': 'type',
-    's': 'struct',
-    'c': 'const',
-    'v': 'var',
-}
-
 if prop_type_get('target_line') == {}
     prop_type_add('target_line', {highlight: 'Normal'})
 endif
@@ -57,73 +46,10 @@ def FillInBuffer(calling_bufnr: number, lines: list<list<number>>)
         return
     endif
 
-    var last_line = len(getbufline(ctx_bufnr, 1, '$'))
-    var text: string
-    var addNL: bool = false
-
-    # limit the width of the buffer window
-    var buf_width: number = g:vim_gcp_plugin_buff_win_width
-
-    for line in lines
-        if len(line) != 4
-            # received not enough parameters to render the line
-            continue
-        endif
-        var [declChar, lineNo, nameStart, nameEnd] = [nr2char(line[0]), line[1], line[2], line[3]]
-
-        # Go ast parser considers character's
-        # start position from 1 not from 0
-        if nameStart > 0
-            nameStart = nameStart - 1
-        endif
-        if nameEnd > 0
-            # vim9scripts includes the last index in slices,
-            # so we need to exclude that too.
-            nameEnd = nameEnd - 2
-        endif
-        # array with one element ['var foo = 3']
-        # or empty if nothing on the line
-        var text_array = getbufline(calling_bufnr, lineNo)
-        if len(text_array) == 0
-            # skip empty lines
-            continue
-        endif
-
-        var declName = DECL_TYPES[declChar]
-        var textLine = text_array[0]
-        text = declName .. " " .. textLine[nameStart : nameEnd]
-
-        # just print the whole package line
-        if declChar == 'p'
-            text = textLine
-            addNL = true
-        # hide imports under ellipsis
-        elseif declChar == 'i'
-            text = declName .. " ..."
-            addNL = true
-        endif
-        # cleanup the text line from comments and whitespaces
-        text = trim(text, ' /')
-        if len(text) >= buf_width
-            # shortening the line if it is wider than the buffer window
-            text = text[ : buf_width - 5] .. "..."
-        endif
-
-        appendbufline(ctx_bufnr, '$', text)
-        last_line += 1
-        # Mark each line with link to the sourcefile.
-        # JumpToFunction uses it
-        prop_add(last_line, 1, {bufnr: ctx_bufnr, type: 'target_line', id: lineNo})
-
-        if addNL
-            # separate the next section with a newline if necessary
-            appendbufline(ctx_bufnr, '$', '')
-            addNL = false
-            last_line += 1
-        endif
-    endfor
+    var ext: string = fnamemodify(filepath, ":e")
+    var filled: bool = drawer.Draw(calling_bufnr, ctx_bufnr, lines, ext)
     # mark the file as processed and ready to display
-    BUF_FILLED[filepath] = true
+    BUF_FILLED[filepath] = filled
 enddef
 
 

@@ -13,5 +13,6 @@ export def SendFileToParse(calling_buf: number, CallbackFunc: func, refresh: boo
             CallbackFunc(calling_buf, result.lines)
         }
 
-    bridge.SendRPCRequest(id, "Plugin.Parse.Go", { filepath: filepath, refresh: refresh }, Callback)
+    var method: string = "Plugin.Parse." .. fnamemodify(filepath, ":e")
+    bridge.SendRPCRequest(id, method, { filepath: filepath, refresh: refresh }, Callback)
 enddef

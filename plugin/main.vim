@@ -40,7 +40,7 @@ if !exists('g:vim_gcp_show_server_logs')
     g:vim_gcp_show_server_logs = 0
 endif
 
-g:vim_gcp_plugin_supported_exts = ['go']
+g:vim_gcp_plugin_supported_exts = ['go', 'py']
 
 import 'jrpc_bridge/bridge.vim' as jrpc
 import 'decl_buffer/cmds.vim' as ctx_buf_cmds
