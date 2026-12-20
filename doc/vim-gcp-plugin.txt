@@ -63,6 +63,12 @@ g:vim_gcp_plugin_tip_timeout                          *g:vim_gcp_plugin_tip_time
         `let g:vim_gcp_plugin_tip_timeout = 5`
 
 
+g:vim_gcp_show_server_logs                          *g:vim_gcp_show_server_logs*
+        Output the server's Stderr in the Vim console.
+
+        `let g:vim_gcp_show_server_logs = 1`
+
+
 ==============================================================================
 3. COMMANDS & MAPPINGS                                 *vim-gcp-plugin-mappings*
 

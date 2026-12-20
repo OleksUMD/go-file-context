@@ -40,14 +40,14 @@ jobs:
         go-version: '1.26.11'
         check-latest: false
         cache: true
-        cache-dependency-path: './file_parser/go.sum'
+        cache-dependency-path: './server/gateway/go.sum'
     - name: Run Tests
       shell: bash
       run: make test-server
     - name: Compute total coverage
       id: cov
       run: |
-        total=$(go -C file_parser tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')
+        total=$(go -C server/gateway tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')
         echo "total=$total" >> "$GITHUB_OUTPUT"
 
     - name: Update coverage badge

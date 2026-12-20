@@ -7,7 +7,7 @@
 [![Build](https://github.com/OleksUMD/go-file-context/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/build.yml)
 [![Release](https://github.com/OleksUMD/go-file-context/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/OleksUMD/go-file-context/actions/workflows/release.yml)
 [![Version](https://img.shields.io/github/v/tag/OleksUMD/go-file-context?label=Version&sort=semver)](https://github.com/OleksUMD/go-file-context/tags)
-![Go](https://img.shields.io/github/go-mod/go-version/OleksUMD/go-file-context?filename=file_parser/go.mod)
+![Go](https://img.shields.io/github/go-mod/go-version/OleksUMD/go-file-context?filename=server/gateway/go.mod)
 ![Vim](https://img.shields.io/badge/Vim-9.2%2B-019733?logo=vim&logoColor=white)
 
 
@@ -313,25 +313,33 @@ Default: `3`
 let g:vim_gcp_plugin_tip_timeout = 5
 ```
 
+### The `g:vim_gcp_show_server_logs` option
+Output the server's Stderr in the Vim console.
+
+Default: `0`
+
+```vim
+let g:vim_gcp_show_server_logs = 1
+```
+
+
 
 Architecture
 ------------
 
 The plugin has a simple client-server architecture.
 Vim, as the client, sends the absolute path of the currently active buffer to the server.
-The communication channel is [JRPC-2.0](https://www.jsonrpc.org/specification). The server is written in pure Go.
+The communication channel is [JRPC-2.0](https://www.jsonrpc.org/specification). The server is written in pure Go except the python
+parser.
 The response consists of the file path and a list of lines. The client caches the response and renders the context's buffer window.
 > [!NOTE]
-> Only .go files are supported. Everything else is ignored.
+> Only .go and .py files are supported. Everything else is ignored.
 
 
 Roadmap
 -------
 
 1. Bug fixes.
-2. Writing tests on the client side.
-2. Code cleanup and small refactoring/improvements on the client side.
-3. Logger overthinking and refactoring.
-4. More customizable color scheme.
-5. Reuse the server that is already running, instead of launching a new one every time Vim is opened.
-6. Add support for other languages(Python, C/C++, Rust, maybe vim9script itself)
+2. Logger overthinking and refactoring.
+3. More customizable color scheme.
+4. Add support for other languages(C/C++, Rust, maybe vim9script itself)

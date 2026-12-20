@@ -1,4 +1,4 @@
-package go_parser
+package resolver
 
 import (
 	"go/ast"
@@ -22,7 +22,7 @@ const (
 	typeType      DeclType = 't'
 )
 
-func parseFile(path string) ([][4]int, error) {
+func parseGoFile(path string) ([][4]int, error) {
 	// [["type", "line", "definition_start", "definition_end"], [...]]
 	var lines [][4]int
 	file, err := os.ReadFile(path)

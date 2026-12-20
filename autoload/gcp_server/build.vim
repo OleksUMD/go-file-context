@@ -19,7 +19,7 @@ function! gcp_server#build#run(...) abort
   let $CGO_ENABLED = '0'
   try
     if has('win32')
-      let l:cmd = 'go -C ' . shellescape(s:root . '/file_parser')
+      let l:cmd = 'go -C ' . shellescape(s:root . '/server/gateway')
             \ . ' build -o ../bin/jrpc_server.exe ./cmd'
     else
       let l:cmd = 'make -C ' . shellescape(s:root) . ' build'

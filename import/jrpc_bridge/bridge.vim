@@ -7,6 +7,8 @@ var JOB: job = null_job
 var CHANNEL_ID: channel = null_channel
 var CALLBACKS: dict<func> = {}
 
+var CLIENT_ID: string = uuid.GenerateUuid4()
+
 
 export def ValidateServerResponse(msg: string): dict<any>
     var log: logger.Logger = logger.GetLogger()
@@ -21,7 +23,7 @@ export def ValidateServerResponse(msg: string): dict<any>
     endtry
 
     if has_key(response, 'error') && !empty(response.error)
-        log.Error( $"[RPC Error]: {response.error.message}")
+        log.Error( $"[RPC Error]: Server Response Error -> {response.error}: ")
         return {}
     endif
 
@@ -59,6 +61,26 @@ def OnChannelMessage(ch: channel, msg: string)
 enddef
 
 
+def OnError(ch: channel, msg: string)
+    if tolower(g:vim_gcp_plugin_log_level) == "error" && g:vim_gcp_show_server_logs
+        echohl ErrorMsg
+        echom "[Server Stderr]: " .. msg
+        echohl None
+    endif
+enddef
+
+
+def OnExit(job: job, status: number)
+    if status != 0
+        echohl ErrorMsg
+        echom "[Server Error] JRPC server stopped with an error"
+        echohl None
+        return
+    endif
+    echom "[Server INFO] JRPC server stopped. call :RestartServer command or reload the Vim"
+enddef
+
+
 export def StartJob()
 
     if job_status(JOB) == 'run'
@@ -78,8 +100,9 @@ export def StartJob()
     var jobOptions: dict<any> = {
         mode: 'nl',
         drop: 'never',
-        err_io: 'null',
-        out_cb: OnChannelMessage
+        out_cb: OnChannelMessage,
+        err_cb: OnError,
+        exit_cb: OnExit
     }
 
     # start server
@@ -120,12 +143,21 @@ export def SendRPCRequest(id: string, method: string, params: dict<any>, Callbac
         params: params,
         id: id
     }
-    var payload: string = json_encode(request) .. "\n"
-    ch_sendraw(CHANNEL_ID, payload)
+    try
+        SendRequest(request)
+    catch
+        log.Error("[RPC Error]: Failed to send rpc request: " .. v:exception)
+        return
+    endtry
     # track each request to server by an uuidv4 ID
     CALLBACKS[id] = Callback
 enddef
 
+
+def SendRequest(request: dict<any>)
+    var payload: string = json_encode(request) .. "\n"
+    ch_sendraw(CHANNEL_ID, payload)
+enddef
 
 export def GetJobInfo(): dict<any>
     return job_info(JOB)

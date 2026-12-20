@@ -1,4 +1,4 @@
-package jrpc_server
+package types
 
 import (
 	"errors"
@@ -55,4 +55,15 @@ func TestNewInternalError(t *testing.T) {
 	assert.Equal(t, ErrorInternal, servErr.Code)
 	assert.Equal(t, "Internal error", servErr.Message)
 	assert.Equal(t, err.Error(), servErr.Data)
+}
+
+func TestToRPCError(t *testing.T) {
+	var expErr *Error
+	errMessage := "Parse Error"
+	err := errors.New(errMessage)
+	servErr := NewParseError(err)
+	convErr := ToRPCError(err)
+	convServErr := ToRPCError(servErr)
+	assert.ErrorAs(t, convErr, &expErr)
+	assert.ErrorAs(t, convServErr, &expErr)
 }
