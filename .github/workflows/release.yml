@@ -57,7 +57,7 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: '0'
         run: |
-          go -C server/gateway build -o ../dist/jrpc_server_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.ext }} ./cmd
+          go -C server/gateway build -o ../../dist/jrpc_server_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.ext }} ./cmd
       - uses: actions/upload-artifact@v4
         with:
           name: jrpc_server_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.ext }}
