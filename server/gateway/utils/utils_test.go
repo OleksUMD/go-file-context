@@ -8,17 +8,25 @@ import (
 
 func TestHelpers(t *testing.T) {
 	//
-	invFileName := "some_invalid_go_file.go"
-	valFileName := "some_valid_go_file.go"
-	valFilePath, err := CreateValidGoFile(valFileName)
+	invGoFileName := "some_invalid_go_file.go"
+	valGoFileName := "some_valid_go_file.go"
+	invPyFileName := "some_invalid_go_file.py"
+	valPyFileName := "some_valid_go_file.py"
+	valGoFilePath, err := CreateValidGoFile(valGoFileName)
 	assert.NoError(t, err)
-	invFilePath, err := CreateInValidGoFile(invFileName)
+	invGoFilePath, err := CreateInValidGoFile(invGoFileName)
 	assert.NoError(t, err)
 
-	// trying to create the same file again
-	secValFilePath, err := CreateValidGoFile(valFileName)
+	valPyFilePath, err := CreateValidPyFile(valPyFileName)
 	assert.NoError(t, err)
-	assert.Equal(t, valFilePath, secValFilePath)
-	CleanupPath(valFilePath)
-	CleanupPath(invFilePath)
+	invPyFilePath, err := CreateInValidPyFile(invPyFileName)
+	assert.NoError(t, err)
+	// trying to create the same file again
+	secValFilePath, err := CreateValidGoFile(valGoFileName)
+	assert.NoError(t, err)
+	assert.Equal(t, valGoFilePath, secValFilePath)
+	CleanupPath(valGoFilePath)
+	CleanupPath(invGoFilePath)
+	CleanupPath(valPyFilePath)
+	CleanupPath(invPyFilePath)
 }

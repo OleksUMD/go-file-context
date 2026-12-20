@@ -53,3 +53,28 @@ func TestValidateRequest(t *testing.T) {
 	assert.Equal(t, ErrorInvalidRequest, err.Code)
 	assert.Equal(t, "Params is invalid or absent", err.Message)
 }
+
+func TestResponsesFuncs(t *testing.T) {
+	id := "id"
+	err := &Error{
+		Code:    ErrorInvalidRequest,
+		Message: "Test Error",
+	}
+
+	resp := NewErrorResponse(&id, err)
+	assert.NotNil(t, resp)
+	assert.NotNil(t, resp.Error)
+
+	nerr := NewInvalidRequestError("Invalid request")
+	assert.NotNil(t, nerr)
+	assert.Equal(t, ErrorInvalidRequest, nerr.Code)
+
+	succResp := NewSuccessResponse(&id, nil)
+	assert.NotNil(t, succResp)
+	assert.Nil(t, succResp.Error)
+}
+
+func TestNotificationRequest(t *testing.T) {
+	req := &Request{}
+	assert.True(t, req.IsNotification())
+}

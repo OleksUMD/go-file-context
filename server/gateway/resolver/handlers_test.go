@@ -59,3 +59,56 @@ func TestParseGoHandler_ClosedCtx(t *testing.T) {
 	assert.Nil(t, resp)
 	assert.Nil(t, err)
 }
+
+func TestParsePyHandler_Success(t *testing.T) {
+	path, err := utils.CreateValidPyFile("tmp_handler_testfile.py")
+	assert.NoError(t, err)
+	defer utils.CleanupPath(path)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req := &types.ParseFileRequest{
+		FilePath: path,
+	}
+	resp, err := ParsePy(ctx, req)
+	assert.NoError(t, err)
+	if resp == nil {
+		t.Fatal("response should not be nil in this case")
+	}
+	assert.NotZero(t, resp.Lines)
+}
+
+func TestParsePyHandler_FailedInvalidFile(t *testing.T) {
+	path, err := utils.CreateInValidGoFile("tmp_handler_invalid_testfile.py")
+	assert.NoError(t, err)
+	defer utils.CleanupPath(path)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req := &types.ParseFileRequest{
+		FilePath: path,
+	}
+	resp, err := ParsePy(ctx, req)
+	assert.Error(t, err)
+	assert.Nil(t, resp)
+}
+
+func TestParsePyHandler_Failed(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req := &types.ParseFileRequest{
+		FilePath: "/does/not/exist.py",
+	}
+	resp, err := ParsePy(ctx, req)
+	assert.Nil(t, resp)
+	assert.Error(t, err)
+}
+
+func TestParsePyHandler_ClosedCtx(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	req := &types.ParseFileRequest{
+		FilePath: "/does/not/matter.py",
+	}
+	resp, err := ParsePy(ctx, req)
+	assert.Nil(t, resp)
+	assert.Nil(t, err)
+}

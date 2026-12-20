@@ -34,6 +34,15 @@ func (pr *ParserResolver) registerMethod(method string, h types.ParserHandler) {
 }
 
 func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res *types.Response) {
+	select {
+	case <-ctx.Done():
+		return nil
+	default:
+	}
+	if req == nil {
+		return nil
+	}
+
 	var err error
 	if verr := req.Validate(); verr != nil {
 		return types.NewErrorResponse(req.ID, verr)
@@ -54,16 +63,13 @@ func (pr *ParserResolver) Resolve(ctx context.Context, req *types.Request) (res 
 
 	result, ok := pr.cache[parserParams.FilePath]
 	if !ok || parserParams.Refresh {
-		pr.logger.Error("OK is ", "ok", ok)
-		pr.logger.Error("Refresh is ", "Refresh", parserParams.Refresh)
 		result, err = handler(ctx, &parserParams)
 	}
 	if err != nil {
-		res = types.NewErrorResponse(req.ID, types.ToRPCError(err))
-	} else {
-
-		res = types.NewSuccessResponse(req.ID, result)
+		return types.NewErrorResponse(req.ID, types.ToRPCError(err))
 	}
+
+	res = types.NewSuccessResponse(req.ID, result)
 	pr.mu.Lock()
 	defer pr.mu.Unlock()
 	pr.cache[parserParams.FilePath] = result
