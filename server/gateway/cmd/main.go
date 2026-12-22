@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"log"
 	"os"
 	"os/signal"
 	"syscall"
@@ -13,7 +14,16 @@ import (
 )
 
 func main() {
-	logger := logging.NewLogger(os.Stderr)
+	fileRotator, err := logging.NewFileRotatorWriter(&logging.FileRotatorOptions{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer func() {
+		if err := fileRotator.Close(); err != nil {
+			log.Fatal(err)
+		}
+	}()
+	logger := logging.NewLogger(fileRotator)
 	reader := bufio.NewReader(os.Stdin)
 	writer := bufio.NewWriter(os.Stdout)
 	opts := jrpc_server.JRPCServerOption{MaxInFlight: 4}
