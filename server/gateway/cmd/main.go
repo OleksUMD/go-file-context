@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -34,6 +35,12 @@ func main() {
 		syscall.SIGTERM,
 		syscall.SIGKILL,
 	)
+	go func() {
+		err := logging.CleanupLogsDir(ctx, fileRotator.LogsDir(), fileRotator.LogLifeSpan())
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "failed to cleanup logs directory: %v\n", err)
+		}
+	}()
 
 	if err := serv.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 		logger.Error("Server stopped with an error", "err", err)

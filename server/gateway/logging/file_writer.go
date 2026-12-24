@@ -1,12 +1,14 @@
 package logging
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"sync"
+	"time"
 
 	"github.com/OleksUMD/go-file-context/utils"
 )
@@ -14,11 +16,13 @@ import (
 type FileRotatorWriter struct {
 	maxSize         int64
 	maxBackups      int
+	maxLogsLifespan int
 	backupCount     int
 	currentFileSize int64
 	logFileBaseName string
 	logFilesBaseDir string
 	logFilesPath    string
+	logsRootPath    string
 	mu              sync.Mutex
 	currentLogFile  *os.File
 }
@@ -28,17 +32,22 @@ type FileRotatorOptions struct {
 	maxBackups      int
 	logFileBaseName string
 	logFilesBaseDir string
+	maxLogsLifespan int
 }
 
 func NewFileRotatorWriter(options *FileRotatorOptions) (*FileRotatorWriter, error) {
 	var rotator FileRotatorWriter
 	rotator.maxBackups = options.maxBackups
 	rotator.maxSize = options.maxSize
+	rotator.maxLogsLifespan = options.maxLogsLifespan
 	rotator.logFileBaseName = options.logFileBaseName
 	rotator.logFilesBaseDir = options.logFilesBaseDir
 	// limit max file size to 20 MB the default is 10 MB
 	if rotator.maxSize <= 0 || rotator.maxSize > (20<<20) {
-		rotator.maxSize = 10 << 20 // 10 MB
+		rotator.maxSize = 1 << 10 // 10 MB
+	}
+	if rotator.maxLogsLifespan <= 0 || rotator.maxLogsLifespan > 100 {
+		rotator.maxLogsLifespan = 30 // 10 MB
 	}
 	if rotator.maxBackups <= 0 {
 		rotator.maxBackups = 5
@@ -49,15 +58,35 @@ func NewFileRotatorWriter(options *FileRotatorOptions) (*FileRotatorWriter, erro
 	if rotator.logFilesBaseDir == "" {
 		rotator.logFilesBaseDir = "logs"
 	}
-	logAbsPath, err := createLogDir(rotator.logFilesBaseDir)
+	err := rotator.buildPaths()
 	if err != nil {
 		return nil, err
 	}
-	rotator.logFilesPath = logAbsPath
-	if err := rotator.openOrCreate(); err != nil {
+
+	logFile, err := rotator.openOrCreate()
+	if err != nil {
 		return nil, err
 	}
+	rotator.currentLogFile = logFile
 	return &rotator, nil
+}
+
+func (fr *FileRotatorWriter) buildPaths() error {
+	logDirName := "client_" + clientId
+	logRelPath := filepath.Join(fr.logFilesBaseDir, time.Now().Format("2006-01-02"), logDirName)
+
+	pluginRootDir, err := utils.GetPluginRootDir()
+	if err != nil {
+		return err
+	}
+
+	logAbsPath := filepath.Join(pluginRootDir, logRelPath)
+	if err := os.MkdirAll(logAbsPath, os.ModePerm); err != nil {
+		return err
+	}
+	fr.logFilesPath = logAbsPath
+	fr.logsRootPath = filepath.Join(pluginRootDir, fr.logFilesBaseDir)
+	return nil
 }
 
 func (fr *FileRotatorWriter) Write(p []byte) (n int, err error) {
@@ -82,24 +111,34 @@ func (fr *FileRotatorWriter) Write(p []byte) (n int, err error) {
 }
 
 func (fr *FileRotatorWriter) rotate() error {
+	fr.backupCount++
+	logFile, err := fr.create()
+	if err != nil {
+		return err
+	}
+	fr.currentLogFile = logFile
 	return nil
 }
 
-func (fr *FileRotatorWriter) openOrCreate() error {
+func (fr *FileRotatorWriter) openOrCreate() (*os.File, error) {
 	var logFile *os.File
 	var err error
 	logFile, err = fr.open()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if logFile == nil {
-		logFile, err = fr.create()
+	if logFile != nil {
+		fileInfo, err := logFile.Stat()
 		if err != nil {
-			return err
+			return nil, err
 		}
+		if fileInfo.Size() < fr.maxSize {
+			fr.currentFileSize = fileInfo.Size()
+			return logFile, nil
+		}
+		fr.backupCount++
 	}
-	fr.currentLogFile = logFile
-	return nil
+	return fr.create()
 }
 
 func (fr *FileRotatorWriter) open() (*os.File, error) {
@@ -159,7 +198,7 @@ func (fr *FileRotatorWriter) open() (*os.File, error) {
 func (fr *FileRotatorWriter) create() (*os.File, error) {
 	fr.mu.Lock()
 	defer fr.mu.Unlock()
-	if fr.backupCount == fr.maxBackups {
+	if fr.backupCount >= fr.maxBackups {
 		fr.backupCount = 1
 	}
 	if fr.backupCount == 0 {
@@ -178,18 +217,48 @@ func (fr *FileRotatorWriter) Close() error {
 	return fr.currentLogFile.Close()
 }
 
+func (fr *FileRotatorWriter) LogsDir() string {
+	return fr.logsRootPath
+}
+
+func (fr *FileRotatorWriter) LogLifeSpan() time.Duration {
+	return time.Hour * 24 * time.Duration(fr.maxLogsLifespan)
+}
+
 func (fr *FileRotatorWriter) getCurrentLogName() string {
 	return fmt.Sprintf("%s.%d.log", fr.logFileBaseName, fr.backupCount)
 }
 
-func createLogDir(logDirName string) (string, error) {
-	pluginRootDir, err := utils.GetPluginRootDir()
+func CleanupLogsDir(ctx context.Context, path string, life time.Duration) error {
+	dirEntries, err := os.ReadDir(path)
 	if err != nil {
-		return "", err
+		return err
 	}
-	logAbsPath := filepath.Join(pluginRootDir, logDirName)
-	if err := os.MkdirAll(logAbsPath, os.ModePerm); err != nil {
-		return "", err
+	logNamePattern := `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`
+	r := regexp.MustCompile(logNamePattern)
+	for _, entry := range dirEntries {
+		select {
+		case <-ctx.Done():
+			return nil
+		default:
+		}
+		if !entry.IsDir() {
+			continue
+		}
+		eName := entry.Name()
+		if r.MatchString(eName) {
+			parsedTime, err := time.Parse(time.DateOnly, eName)
+			if err != nil {
+				return err
+			}
+			res := time.Now().Compare(parsedTime.Add(life))
+			if res > 0 {
+				err := os.RemoveAll(filepath.Join(path, eName))
+				if err != nil {
+					return err
+				}
+			}
+		}
 	}
-	return logAbsPath, nil
+	return nil
 }

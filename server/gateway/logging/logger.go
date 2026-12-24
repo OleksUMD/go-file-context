@@ -5,9 +5,20 @@ import (
 	"log/slog"
 	"os"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 var logLevel = new(slog.LevelVar)
+var clientId string = "unknown"
+
+func init() {
+	id, err := uuid.NewV7()
+	if err != nil {
+		panic(err)
+	}
+	clientId = id.String()
+}
 
 func NewLogger(logWriter io.Writer) *slog.Logger {
 	if s := os.Getenv("LOG_LEVEL"); s != "" {
@@ -29,5 +40,7 @@ func NewLogger(logWriter io.Writer) *slog.Logger {
 			return a
 		},
 	}
-	return slog.New(slog.NewJSONHandler(logWriter, opts))
+	logger := slog.New(slog.NewJSONHandler(logWriter, opts))
+	logger = logger.With("client_id", clientId)
+	return logger
 }
