@@ -44,7 +44,7 @@ func NewFileRotatorWriter(options *FileRotatorOptions) (*FileRotatorWriter, erro
 	rotator.logFilesBaseDir = options.logFilesBaseDir
 	// limit max file size to 20 MB the default is 10 MB
 	if rotator.maxSize <= 0 || rotator.maxSize > (20<<20) {
-		rotator.maxSize = 1 << 10 // 10 MB
+		rotator.maxSize = 10 << 20 // 10 MB
 	}
 	if rotator.maxLogsLifespan <= 0 || rotator.maxLogsLifespan > 100 {
 		rotator.maxLogsLifespan = 30 // 10 MB
@@ -229,7 +229,7 @@ func (fr *FileRotatorWriter) getCurrentLogName() string {
 	return fmt.Sprintf("%s.%d.log", fr.logFileBaseName, fr.backupCount)
 }
 
-func CleanupLogsDir(ctx context.Context, path string, life time.Duration) error {
+func cleanupLogsDir(ctx context.Context, path string, life time.Duration) error {
 	dirEntries, err := os.ReadDir(path)
 	if err != nil {
 		return err

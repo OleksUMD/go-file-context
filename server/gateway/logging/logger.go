@@ -1,15 +1,21 @@
 package logging
 
 import (
-	"io"
 	"log/slog"
-	"os"
 	"time"
 
 	"github.com/google/uuid"
 )
 
-var logLevel = new(slog.LevelVar)
+const (
+	LogJsonFmt       string = "json"
+	LogTxtFmt        string = "text"
+	LogOutputFile    string = "file"
+	LogOutputErr     string = "stderr"
+	LogOutputDiscard string = "discard"
+)
+
+var defaultLogLevel = new(slog.LevelVar)
 var clientId string = "unknown"
 
 func init() {
@@ -20,14 +26,20 @@ func init() {
 	clientId = id.String()
 }
 
-func NewLogger(logWriter io.Writer) *slog.Logger {
-	if s := os.Getenv("LOG_LEVEL"); s != "" {
-		if err := logLevel.UnmarshalText([]byte(s)); err != nil {
-			logLevel.Set(slog.LevelInfo)
-		}
+func NewLogger(logOpts *LoggerConfig) *slog.Logger {
+	if logOpts.Level == nil {
+		logOpts.Level = defaultLogLevel
 	}
-	opts := &slog.HandlerOptions{
-		Level:     logLevel,
+	handler := getLogHandler(logOpts)
+	logger := slog.New(handler)
+	logger = logger.With("client_id", clientId)
+	return logger
+}
+
+func getLogHandler(logOpts *LoggerConfig) slog.Handler {
+	var handler slog.Handler
+	handlerOpts := &slog.HandlerOptions{
+		Level:     logOpts.Level,
 		AddSource: true,
 		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
 			if a.Key == slog.LevelKey {
@@ -40,7 +52,12 @@ func NewLogger(logWriter io.Writer) *slog.Logger {
 			return a
 		},
 	}
-	logger := slog.New(slog.NewJSONHandler(logWriter, opts))
-	logger = logger.With("client_id", clientId)
-	return logger
+	logWriter := logOpts.GetWriter()
+	switch logOpts.Format {
+	case LogJsonFmt:
+		handler = slog.NewJSONHandler(logWriter, handlerOpts)
+	default:
+		handler = slog.NewTextHandler(logWriter, handlerOpts)
+	}
+	return handler
 }
