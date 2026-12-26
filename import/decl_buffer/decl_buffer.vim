@@ -2,6 +2,7 @@ vim9script
 
 import '../jrpc_bridge/file_ctx_api.vim' as jrpc
 import '../logging/logger.vim'
+import '../tasks/cleanup.vim'
 import './draw_buffer.vim' as drawer
 
 export var CTX_BUFF_WIN_ID = -1  # ID of the context tab
@@ -313,4 +314,17 @@ def SetupBufferColors()
       'syntax match DeclNameCol /\(\t\|\s\{1,}\)\zs.*$/',
     ])
   endif
+enddef
+
+export def AddCxtBufToGarbage(calling_bufnr: number)
+    var buf_variables = getbufvar(calling_bufnr, '')
+    if !has_key(buf_variables, 'ctx_bufnr')
+        return
+    endif
+    var filepath = buf_variables['filepath']
+    var ctx_bufnr = buf_variables['ctx_bufnr']
+    cleanup.GARBAGE[filepath] = ctx_bufnr
+    BUF_FILLED[filepath] = false
+    setbufvar(calling_bufnr, 'ctx_bufnr', -1)
+    return
 enddef

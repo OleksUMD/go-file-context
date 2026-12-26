@@ -4,10 +4,12 @@ import '../jrpc_bridge/bridge.vim' as jrpc
 import "./decl_buffer.vim"
 import "./popup.vim"
 import '../logging/logger.vim'
+import '../tasks/cleanup.vim'
 
 
 var IS_TOGGLE_ON: bool = false
 var IS_EXITING: bool = false
+var CRON_TASKS: number = -1
 
 const MIN_BUFF_WIDTH: number = 40
 const MAX_BUFF_WIDTH: number = 120
@@ -18,6 +20,9 @@ if buf_width < MIN_BUFF_WIDTH || buf_width > MAX_BUFF_WIDTH
 endif
 
 export def SetExiting(val: bool)
+    if val
+        decl_buffer.AddCxtBufToGarbage(bufnr("%"))
+    endif
     IS_EXITING = val
 enddef
 
@@ -92,6 +97,7 @@ export def SetupPluginForBuffer()
     else
         b:vim_gcp_plugin_undo = "nunmap <buffer> <leader>l"
     endif
+    timer_start(2000, cleanup.GarbageCollector, {repeat: -1})
 enddef
 
 
@@ -113,6 +119,9 @@ def QuitVimOnLastCtxBuffer()
     # Quit vim if the buffer context window is the last one
     if winnr('$') == 1
         q
+        if CRON_TASKS != -1
+            timer_stop(CRON_TASKS)
+        endif
         return
     endif
 enddef
