@@ -292,9 +292,8 @@ func runServer(ctx context.Context, r io.Reader, w io.Writer) error {
 
 func createServer(ctx context.Context, r io.Reader, w io.Writer) *Server {
 	// logging.LogOutputDiscard
-	log := logging.NewLogger(
-		&logging.LoggerConfig{Output: logging.LogOutputDiscard},
-	)
+	logCfg := &logging.LoggerConfig{Output: logging.LogOutputDiscard}
+	log := logging.NewLogger(logCfg)
 	serv := NewServer(log, r, w, &JRPCServerOption{MaxInFlight: 4})
 	return serv
 }

@@ -1,9 +1,5 @@
 vim9script
 
-if !exists('g:vim_gcp_plugin_enabled') || !g:vim_gcp_plugin_enabled
-    finish
-endif
-
 if !exists('g:vim_gcp_plugin_buff_win_width')
     g:vim_gcp_plugin_buff_win_width = 40
 endif

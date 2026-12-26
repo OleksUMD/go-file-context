@@ -1,7 +1,9 @@
 package logging
 
 import (
+	"io"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/google/uuid"
@@ -17,6 +19,7 @@ const (
 
 var defaultLogLevel = new(slog.LevelVar)
 var clientId string = "unknown"
+var defaultLogWriter io.Writer
 
 func init() {
 	id, err := uuid.NewV7()
@@ -24,6 +27,8 @@ func init() {
 		panic(err)
 	}
 	clientId = id.String()
+	defaultLogLevel.Set(slog.LevelError)
+	defaultLogWriter = os.Stderr
 }
 
 func NewLogger(logOpts *LoggerConfig) *slog.Logger {
@@ -52,12 +57,11 @@ func getLogHandler(logOpts *LoggerConfig) slog.Handler {
 			return a
 		},
 	}
-	logWriter := logOpts.GetWriter()
 	switch logOpts.Format {
 	case LogJsonFmt:
-		handler = slog.NewJSONHandler(logWriter, handlerOpts)
+		handler = slog.NewJSONHandler(defaultLogWriter, handlerOpts)
 	default:
-		handler = slog.NewTextHandler(logWriter, handlerOpts)
+		handler = slog.NewTextHandler(defaultLogWriter, handlerOpts)
 	}
 	return handler
 }

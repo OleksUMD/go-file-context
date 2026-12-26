@@ -38,9 +38,11 @@ func getConfigs() *Config {
 		logLevel,
 		logFormat,
 		logOutput,
-		logMaxFileSize,
-		logMaxLifeSpan,
-		logBackupCount,
+		&logging.FileRotatorOptions{
+			MaxSize:         int64(logMaxFileSize << 20),
+			MaxBackups:      logMaxLifeSpan,
+			MaxLogsLifespan: logBackupCount,
+		},
 	)
 	srvConfigs := &jrpc_server.JRPCServerOption{MaxInFlight: maxParsers}
 	cfg.LogCfg = logConfigs

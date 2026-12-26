@@ -10,55 +10,14 @@ import (
 )
 
 type LoggerConfig struct {
-	Level       *slog.LevelVar
-	Format      string
-	Output      string
-	MaxFileSize int
-	MaxLifeSpan int
-	BackupCount int
-	writer      io.Writer
-}
-
-func (lo *LoggerConfig) GetWriter() io.Writer {
-	if lo.writer == nil {
-		lo.SetWriter(nil)
-	}
-	return lo.writer
-}
-
-func (lo *LoggerConfig) SetWriter(lw io.Writer) {
-	if lw != nil {
-		lo.writer = lw
-		return
-	}
-	var logWriter io.Writer
-	var err error
-	switch lo.Output {
-	case LogOutputFile:
-		logWriter, err = NewFileRotatorWriter(
-			&FileRotatorOptions{
-				maxBackups:      lo.BackupCount,
-				maxSize:         int64(lo.MaxFileSize << 20),
-				maxLogsLifespan: lo.MaxLifeSpan,
-			},
-		)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "failed to initialize the log's file writer. Switched to the Stderr. Traceback: %v\n", err)
-			logWriter = os.Stderr
-		}
-	case LogOutputDiscard:
-		logWriter = io.Discard
-	default:
-		logWriter = os.Stderr
-	}
-	lo.writer = logWriter
+	Level        *slog.LevelVar
+	Format       string
+	Output       string
+	WriterConfig *FileRotatorOptions
 }
 
 func (lo *LoggerConfig) CleanupLogsDir(ctx context.Context) {
-	if lo.writer == os.Stderr || lo.writer == io.Discard {
-		return
-	}
-	writer, ok := lo.writer.(*FileRotatorWriter)
+	writer, ok := defaultLogWriter.(*FileRotatorWriter)
 	if !ok {
 		fmt.Fprintln(os.Stderr, "failed to cleanup logs directory due to invalid writer object")
 		return
@@ -72,27 +31,20 @@ func (lo *LoggerConfig) CleanupLogsDir(ctx context.Context) {
 		}
 	}()
 }
-func (lo *LoggerConfig) Setup(level, format, output string, maxSize, maxLife, backupCount int) {
+
+func (lo *LoggerConfig) Setup(level, format, output string, fileOpts *FileRotatorOptions) {
 	format = strings.ToLower(strings.TrimSpace(format))
 	level = strings.ToLower(strings.TrimSpace(level))
 	output = strings.ToLower(strings.TrimSpace(output))
-	if maxSize < 0 {
-		maxSize = 0
-	}
-	if maxLife < 0 {
-		maxLife = 0
-	}
-	if backupCount < 0 {
-		backupCount = 0
-	}
-	if err := defaultLogLevel.UnmarshalText([]byte(level)); err != nil {
+	logLevel := new(slog.LevelVar)
+	if err := logLevel.UnmarshalText([]byte(level)); err != nil {
 		fmt.Fprintf(
 			os.Stderr,
 			"invalid log level %q. Switched to the 'error' level. Traceback: %v\n",
 			level,
 			err,
 		)
-		defaultLogLevel.Set(slog.LevelError)
+		logLevel = defaultLogLevel
 	}
 	if format != LogJsonFmt && format != LogTxtFmt {
 		fmt.Fprintf(
@@ -102,7 +54,7 @@ func (lo *LoggerConfig) Setup(level, format, output string, maxSize, maxLife, ba
 		)
 		format = LogJsonFmt
 	}
-	if output != LogOutputFile && output != LogOutputErr {
+	if output != LogOutputFile && output != LogOutputErr && output != LogOutputDiscard {
 		fmt.Fprintf(
 			os.Stderr,
 			"invalid log output writer %q. Switched to the 'Stderr' writer.\n",
@@ -112,9 +64,22 @@ func (lo *LoggerConfig) Setup(level, format, output string, maxSize, maxLife, ba
 	}
 	lo.Format = format
 	lo.Output = output
-	lo.Level = defaultLogLevel
-	lo.BackupCount = backupCount
-	lo.MaxFileSize = maxSize
-	lo.MaxLifeSpan = maxLife
-	lo.SetWriter(nil)
+	lo.Level = logLevel
+	lo.WriterConfig = fileOpts
+
+	var err error
+	switch lo.Output {
+	case LogOutputFile:
+		logWriter := NewFileRotatorWriter(fileOpts)
+		err = logWriter.Setup()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "failed to initialize the log's file writer. Switched to the Stderr. Traceback: %v\n", err)
+			return
+		}
+		defaultLogWriter = logWriter
+	case LogOutputDiscard:
+		defaultLogWriter = io.Discard
+	default:
+		defaultLogWriter = os.Stderr
+	}
 }

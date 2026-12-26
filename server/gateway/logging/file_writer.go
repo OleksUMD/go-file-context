@@ -2,6 +2,7 @@ package logging
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -25,23 +26,29 @@ type FileRotatorWriter struct {
 	logsRootPath    string
 	mu              sync.Mutex
 	currentLogFile  *os.File
+	discard         bool
 }
 
 type FileRotatorOptions struct {
-	maxSize         int64
-	maxBackups      int
-	logFileBaseName string
-	logFilesBaseDir string
-	maxLogsLifespan int
+	MaxSize         int64
+	MaxBackups      int
+	MaxLogsLifespan int
+	Discard         bool
+	LogFileBaseName string
+	LogFilesBaseDir string
 }
 
-func NewFileRotatorWriter(options *FileRotatorOptions) (*FileRotatorWriter, error) {
+func NewFileRotatorWriter(options *FileRotatorOptions) *FileRotatorWriter {
+	if options == nil {
+		options = &FileRotatorOptions{}
+	}
 	var rotator FileRotatorWriter
-	rotator.maxBackups = options.maxBackups
-	rotator.maxSize = options.maxSize
-	rotator.maxLogsLifespan = options.maxLogsLifespan
-	rotator.logFileBaseName = options.logFileBaseName
-	rotator.logFilesBaseDir = options.logFilesBaseDir
+	rotator.maxBackups = options.MaxBackups
+	rotator.maxSize = options.MaxSize
+	rotator.maxLogsLifespan = options.MaxLogsLifespan
+	rotator.logFileBaseName = options.LogFileBaseName
+	rotator.logFilesBaseDir = options.LogFilesBaseDir
+	rotator.discard = options.Discard
 	// limit max file size to 20 MB the default is 10 MB
 	if rotator.maxSize <= 0 || rotator.maxSize > (20<<20) {
 		rotator.maxSize = 10 << 20 // 10 MB
@@ -58,20 +65,27 @@ func NewFileRotatorWriter(options *FileRotatorOptions) (*FileRotatorWriter, erro
 	if rotator.logFilesBaseDir == "" {
 		rotator.logFilesBaseDir = "logs"
 	}
-	err := rotator.buildPaths()
+	return &rotator
+}
+
+func (fr *FileRotatorWriter) Setup() error {
+	err := fr.buildPaths()
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	logFile, err := rotator.openOrCreate()
+	logFile, err := fr.openOrCreate()
 	if err != nil {
-		return nil, err
+		return err
 	}
-	rotator.currentLogFile = logFile
-	return &rotator, nil
+	fr.currentLogFile = logFile
+	return nil
 }
 
 func (fr *FileRotatorWriter) buildPaths() error {
+	if fr.discard {
+		return nil
+	}
 	logDirName := "client_" + clientId
 	logRelPath := filepath.Join(fr.logFilesBaseDir, time.Now().Format("2006-01-02"), logDirName)
 
@@ -92,6 +106,9 @@ func (fr *FileRotatorWriter) buildPaths() error {
 func (fr *FileRotatorWriter) Write(p []byte) (n int, err error) {
 	if len(p) == 0 {
 		return 0, nil
+	}
+	if fr.discard {
+		return len(p), nil
 	}
 	pSize := int64(len(p))
 
@@ -121,6 +138,9 @@ func (fr *FileRotatorWriter) rotate() error {
 }
 
 func (fr *FileRotatorWriter) openOrCreate() (*os.File, error) {
+	if fr.discard {
+		return nil, nil
+	}
 	var logFile *os.File
 	var err error
 	logFile, err = fr.open()
@@ -188,14 +208,20 @@ func (fr *FileRotatorWriter) open() (*os.File, error) {
 	if lastLogName == "" {
 		return nil, nil
 	}
-	file, err := os.OpenFile(filepath.Join(fr.logFilesBaseDir, lastLogName), os.O_RDWR, 0o666)
+	file, err := os.OpenFile(filepath.Join(fr.logFilesPath, fr.getCurrentLogName()), os.O_RDWR, 0o666)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil
+		}
 		return nil, err
 	}
 	return file, nil
 }
 
 func (fr *FileRotatorWriter) create() (*os.File, error) {
+	if fr.discard {
+		return nil, nil
+	}
 	fr.mu.Lock()
 	defer fr.mu.Unlock()
 	if fr.backupCount >= fr.maxBackups {
@@ -214,6 +240,9 @@ func (fr *FileRotatorWriter) create() (*os.File, error) {
 }
 
 func (fr *FileRotatorWriter) Close() error {
+	if fr.currentLogFile == nil {
+		return nil
+	}
 	return fr.currentLogFile.Close()
 }
 
@@ -232,6 +261,9 @@ func (fr *FileRotatorWriter) getCurrentLogName() string {
 func cleanupLogsDir(ctx context.Context, path string, life time.Duration) error {
 	dirEntries, err := os.ReadDir(path)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
 		return err
 	}
 	logNamePattern := `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`

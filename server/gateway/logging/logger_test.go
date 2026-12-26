@@ -25,17 +25,17 @@ func TestLoggerInvalidLevel(t *testing.T) {
 	logger := NewLogger(opts)
 	assert.NotNil(t, logger)
 	assert.False(t, logger.Handler().Enabled(context.Background(), slog.LevelDebug))
-	assert.True(t, logger.Handler().Enabled(context.Background(), slog.LevelInfo))
-	assert.Equal(t, slog.LevelInfo, opts.Level.Level())
+	assert.True(t, logger.Handler().Enabled(context.Background(), slog.LevelError))
+	assert.Equal(t, defaultLogLevel, opts.Level)
 }
 
 func TestLoggerKeySubstitution(t *testing.T) {
 	writer := bytes.Buffer{}
 	opts := &LoggerConfig{Format: LogJsonFmt}
-	opts.writer = &writer
+	defaultLogWriter = &writer
 	logger := NewLogger(opts)
 	assert.NotNil(t, logger)
-	logger.Info("Test")
+	logger.Error("Test")
 	var logInfo struct {
 		Severity string `json:"severity"`
 	}

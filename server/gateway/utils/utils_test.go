@@ -29,4 +29,7 @@ func TestHelpers(t *testing.T) {
 	CleanupPath(invGoFilePath)
 	CleanupPath(valPyFilePath)
 	CleanupPath(invPyFilePath)
+	path, err := GetPluginRootDir()
+	assert.NoError(t, err)
+	assert.NotEmpty(t, path)
 }

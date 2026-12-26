@@ -12,6 +12,10 @@ if v:version < 902
     finish
 endif
 
+if !exists('g:vim_gcp_plugin_enabled') || !g:vim_gcp_plugin_enabled
+    finish
+endif
+
 import './vars.vim'
 import 'jrpc_bridge/bridge.vim' as jrpc
 import 'decl_buffer/cmds.vim' as ctx_buf_cmds
