@@ -94,7 +94,7 @@ For instance:
 call plug#begin()
 
 " ... some other plugin might be here
-Plug 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+Plug 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()' }
 call plug#end()
 ```
 
@@ -103,14 +103,13 @@ or Vundle example:
 call vundle#begin()
 
 " ... some other plugin might be here
-Plugin 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+Plugin 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()' }
 call vundle#end()
 ```
 
   > [!TIP]
   > The example above is preferable and the easiest way to install Vim GCP+.
-  > First of all, the presence of a tag helps to avoid incompatibility with future releases. Secondly, you do not
-  > have to compile everything manually.
+  > You do not have to compile everything manually.
 
 2. Install the plugin using the corresponding command in Vim `:PlugInstall`
 3. Set the global variable in your Vim configuration file `~/.vimrc`
@@ -142,7 +141,7 @@ For instance:
 call plug#begin('~\vimfiles\plugged')
 
 " ... some other plugin might be here
-Plug 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+Plug 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()' }
 call plug#end()
 ```
 
@@ -151,7 +150,7 @@ or Vundle example:
 call vundle#begin('~\vimfiles\plugged')
 
 " ... some other plugin might be here
-Plugin 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()', 'tag': 'v0.1.35' }
+Plugin 'OleksUMD/go-file-context', { 'do': ':call gcp_server#build#run()' }
 call vundle#end()
 ```
 
@@ -314,7 +313,7 @@ let g:vim_gcp_plugin_tip_timeout = 5
 ```
 
 ### The `g:vim_gcp_show_server_logs` option
-Output the server's Stderr in the Vim console.
+Outputs the server's Stderr in the Vim console.
 
 Default: `0`
 
@@ -322,7 +321,71 @@ Default: `0`
 let g:vim_gcp_show_server_logs = 1
 ```
 
+### The `g:vim_gcp_plugin_max_parsers` option
+The number of simultaneously parsed files.
+Other files are waiting in a queue at that moment.
 
+Default: `5`
+
+```vim
+let g:vim_gcp_plugin_max_parsers = 10
+```
+
+### The `g:vim_gcp_plugin_log_format` option
+The server's logger output format.
+Valid values are: `text|json`
+
+Default: `text`
+
+```vim
+let g:vim_gcp_plugin_log_format = "json"
+```
+
+
+### The `g:vim_gcp_plugin_log_output` option
+The server's logger output.
+Valid values are: `stderr|file|discard`
+
+Default: `stderr`
+
+```vim
+let g:vim_gcp_plugin_log_output = "file"
+```
+
+### The `g:vim_gcp_plugin_log_max_filesize` option
+The size of each log file in megabytes. Maximum is 20 MB.
+If `g:vim_gcp_plugin_log_output` is **NOT SET** to `file`
+this option does nothing.
+
+Default: `10`
+
+```vim
+let g:vim_gcp_plugin_log_max_filesize = 14
+```
+
+### The `g:vim_gcp_plugin_log_max_lifespan` option
+The time duration in **DAYS** the logs are stored
+locally before permanently removed.
+If `g:vim_gcp_plugin_log_output` is **NOT SET** to `file`
+this option does nothing.
+
+Default: `30`
+
+```vim
+let g:vim_gcp_plugin_log_max_lifespan = 15
+```
+
+### The `g:vim_gcp_plugin_log_backup_count` option
+The number of times the server rotates the log files
+before it starts to replace the first one.
+If `g:vim_gcp_plugin_log_output` is **NOT SET** to `file`
+this option does nothing.
+
+Default: `5`
+
+```vim
+let g:vim_gcp_plugin_log_backup_count = 10
+```
 
 Architecture
 ------------
