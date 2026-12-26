@@ -106,7 +106,24 @@ export def StartJob()
     }
 
     # start server
-    JOB = job_start([binary_path], jobOptions)
+    var cmd: list<any> = [
+        binary_path,
+        "-max_parsers",
+        g:vim_gcp_plugin_max_parsers,
+        "-log_format",
+        g:vim_gcp_plugin_log_format,
+        "-log_level",
+        g:vim_gcp_plugin_log_level,
+        "-log_output",
+        g:vim_gcp_plugin_log_output,
+        "-log_max_filesize",
+        g:vim_gcp_plugin_log_max_filesize,
+        "-log_max_lifespan",
+        g:vim_gcp_plugin_log_max_lifespan,
+        "-log_backup_count",
+        g:vim_gcp_plugin_log_backup_count,
+    ]
+    JOB = job_start(cmd, jobOptions)
     CHANNEL_ID = job_getchannel(JOB)
 enddef
 

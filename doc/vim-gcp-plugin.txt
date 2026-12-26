@@ -68,6 +68,59 @@ g:vim_gcp_show_server_logs                          *g:vim_gcp_show_server_logs*
 
         `let g:vim_gcp_show_server_logs = 1`
 
+g:vim_gcp_plugin_max_parsers                          *g:vim_gcp_plugin_max_parsers*
+        The number of simultaneously parsed files.
+        Other files are waiting in a queue at that moment.
+        Default: `5`
+
+       `let g:vim_gcp_plugin_max_parsers = 10`
+
+g:vim_gcp_plugin_log_format                          *g:vim_gcp_plugin_log_format*
+        The server's logger output format.
+        Valid values are: `text|json`
+        Default: `text`
+
+        `let g:vim_gcp_plugin_log_format = "json"`
+
+g:vim_gcp_plugin_log_output                          *g:vim_gcp_plugin_log_output*
+        The server's logger output.
+        Valid values are: `stderr|file|discard`
+        Default: `stderr`
+
+        `let g:vim_gcp_plugin_log_output = "file"`
+
+g:vim_gcp_plugin_log_max_filesize                          *g:vim_gcp_plugin_log_max_filesize*
+        The size of each log file in megabytes. Maximum is 20 MB.
+        If `g:vim_gcp_plugin_log_output` is **NOT SET** to `file`
+        this option does nothing.
+
+        Default: `10`
+
+        ```vim
+        let g:vim_gcp_plugin_log_max_filesize = 14
+        ```
+
+g:vim_gcp_plugin_log_max_lifespan                          *g:vim_gcp_plugin_log_max_lifespan*
+        The time duration in **DAYS** the logs are stored
+        locally before permanently removed.
+        If `g:vim_gcp_plugin_log_output` is **NOT SET** to `file`
+        this option does nothing.
+
+        Default: `30`
+
+        `let g:vim_gcp_plugin_log_max_lifespan = 15`
+
+g:vim_gcp_plugin_log_backup_count                          *g:vim_gcp_plugin_log_backup_count*
+        The number of times the server rotates the log files
+        before it starts to replace the first one.
+        If `g:vim_gcp_plugin_log_output` is **NOT SET** to `file`
+        this option does nothing.
+
+        Default: `5`
+
+        `let g:vim_gcp_plugin_log_backup_count = 10`
+
+
 
 ==============================================================================
 3. COMMANDS & MAPPINGS                                 *vim-gcp-plugin-mappings*

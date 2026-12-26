@@ -13,18 +13,19 @@ import (
 )
 
 func main() {
-	logger := logging.NewLogger(os.Stderr)
+
+	cfg := getConfigs()
+	logger := logging.NewLogger(cfg.LogCfg)
 	reader := bufio.NewReader(os.Stdin)
 	writer := bufio.NewWriter(os.Stdout)
-	opts := jrpc_server.JRPCServerOption{MaxInFlight: 4}
-	serv := jrpc_server.NewServer(logger, reader, writer, opts)
+	serv := jrpc_server.NewServer(logger, reader, writer, cfg.ServerCfg)
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
 		os.Interrupt,
 		syscall.SIGTERM,
 		syscall.SIGKILL,
 	)
-
+	cfg.LogCfg.CleanupLogsDir(ctx)
 	if err := serv.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 		logger.Error("Server stopped with an error", "err", err)
 		stop()

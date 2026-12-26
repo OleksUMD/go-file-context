@@ -28,7 +28,7 @@ type JRPCServerOption struct {
 	MaxInFlight int
 }
 
-func NewServer(logger *slog.Logger, in io.Reader, out io.Writer, opts JRPCServerOption) *Server {
+func NewServer(logger *slog.Logger, in io.Reader, out io.Writer, opts *JRPCServerOption) *Server {
 	conn := NewStdioConnection(out, in)
 	resolver := resolver.NewParserResolver(logger)
 	maxInFlight := runtime.GOMAXPROCS(0)
