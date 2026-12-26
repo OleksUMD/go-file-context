@@ -13,8 +13,6 @@ import (
 )
 
 func TestConfigSetup(t *testing.T) {
-	// setup
-	// another setup
 	cfg := &LoggerConfig{Output: LogOutputDiscard}
 	level, format, output := "INFO", "json", "discard"
 	maxSize, maxLife, backupCount := int64(1), 1, 1
