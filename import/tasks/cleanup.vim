@@ -3,6 +3,9 @@ vim9script
 export var GARBAGE: dict<number> = {}
 
 export def GarbageCollector(timer_id: number)
+    if empty(GARBAGE)
+        return
+    endif
     var gbgClone = copy(GARBAGE)
     for [filepath, ctx_bufnr] in items(gbgClone)
         try

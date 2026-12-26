@@ -402,7 +402,6 @@ The response consists of the file path and a list of lines. The client caches th
 Roadmap
 -------
 
-1. Bug fixes.
-2. Logger overthinking and refactoring.
-3. More customizable color scheme.
-4. Add support for other languages(C/C++, Rust, maybe vim9script itself)
+1. Bug fixes and memory usage optimization.
+2. More customizable color scheme.
+3. Add support for other languages(C/C++, Rust, maybe vim9script itself)
