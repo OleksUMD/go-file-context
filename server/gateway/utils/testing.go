@@ -24,7 +24,7 @@ func CreateInValidPyFile(fileName string) (string, error) {
 }
 
 func createTmpTestFile(fileName, body string) (string, error) {
-	dir, err := os.Getwd()
+	dir, err := GetPluginRootDir()
 	if err != nil {
 		return "", err
 	}

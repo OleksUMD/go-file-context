@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -300,7 +299,7 @@ func createServer(ctx context.Context, r io.Reader, w io.Writer) *Server {
 
 func getTestFilePath() string {
 	fileName := "test_jrpc_server_file.go"
-	dir, err := os.Getwd()
+	dir, err := utils.GetPluginRootDir()
 	if err != nil {
 		log.Fatal(err)
 	}
